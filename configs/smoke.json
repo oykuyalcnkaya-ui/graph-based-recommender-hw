@@ -1,0 +1,173 @@
+{
+  "data": "data_smoke",
+  "out": "runs/smoke",
+  "mlflow": "sqlite:///mlflow.db",
+  "experiment": "smoke",
+  "val_days": 42,
+  "test_days": 42,
+  "seeds": [
+    0,
+    1
+  ],
+  "threads": 4,
+  "grids": {
+    "MostPopular": {},
+    "RecentPopular": {
+      "half_life": [
+        14,
+        60
+      ]
+    },
+    "ItemKNN": {
+      "k": [
+        100
+      ],
+      "shrink": [
+        5,
+        20
+      ]
+    },
+    "EASE": {
+      "l2": [
+        30,
+        300
+      ]
+    },
+    "iALS": {
+      "dim": [
+        32
+      ],
+      "reg": [
+        10
+      ],
+      "alpha": [
+        5
+      ]
+    },
+    "P3alpha": {
+      "k": [
+        100
+      ],
+      "alpha": [
+        0.8,
+        1.0
+      ]
+    },
+    "RP3beta": {
+      "k": [
+        100
+      ],
+      "alpha": [
+        0.8
+      ],
+      "beta": [
+        0.2,
+        0.5
+      ]
+    }
+  },
+  "neural": {
+    "LightGCN": {
+      "base": {
+        "dim": 32,
+        "epochs": 30,
+        "batch": 4096,
+        "layers": 2,
+        "l2": 0.001
+      },
+      "eval_every": 5,
+      "patience": 10,
+      "grid": {
+        "lr": [
+          0.01
+        ]
+      }
+    },
+    "SASRec": {
+      "base": {
+        "dim": 32,
+        "max_len": 50,
+        "blocks": 2,
+        "heads": 2,
+        "epochs": 10,
+        "batch": 128,
+        "lr": 0.001,
+        "loss": "gbce",
+        "neg": 64,
+        "t": 0.75
+      },
+      "eval_every": 2,
+      "patience": 4,
+      "grid": {
+        "dropout": [
+          0.2
+        ]
+      }
+    }
+  },
+  "twostage": {
+    "n_cand": 200,
+    "retrievers": [
+      "EASE",
+      "RP3beta",
+      "RecentPopular"
+    ],
+    "w_ret": [
+      0,
+      0.25,
+      0.5,
+      1,
+      2,
+      4
+    ],
+    "w_pop": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      1
+    ]
+  },
+  "ablations": {
+    "H1 no neural re-ranker": {
+      "ranker": "none"
+    },
+    "H2 shuffled history": {
+      "sasrec": {
+        "shuffle": true
+      }
+    },
+    "H3 one negative, BCE": {
+      "sasrec": {
+        "loss": "bce",
+        "neg": 1
+      }
+    },
+    "No candidate stage": {
+      "candidates": "none"
+    }
+  },
+  "layers": [
+    1,
+    2,
+    4
+  ],
+  "constraint": {
+    "kind": "min_group",
+    "group": "long_tail",
+    "head_share": 0.5,
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "max_loss": 0.05
+  }
+}
