@@ -1,0 +1,9 @@
+kind,planted,flagged,precision,recall
+ANY,114.667,147.667,0.668,0.86
+category_mismatch,20.0,9.333,0.285,0.133
+coordinated_users,64.0,73.0,0.877,1.0
+duplicate_rows,10.0,11.333,0.884,1.0
+item_spike,2.0,14.333,0.14,1.0
+item_twin,10.0,12.0,0.833,1.0
+regular_clock,5.0,5.0,1.0,1.0
+volume_gap,4.0,4.0,1.0,1.0
