@@ -1,0 +1,41 @@
+kind,entity,id,score,evidence
+burst_user,user,u03053,33.38197595220495,298 distinct items in one hour (median active user 1)
+burst_user,user,u03798,27.567777044949043,124 distinct items in one hour (median active user 1)
+burst_user,user,u00351,26.34162479054285,103 distinct items in one hour (median active user 1)
+burst_user,user,u01462,24.99669383953581,84 distinct items in one hour (median active user 1)
+burst_user,user,u03375,21.59118968109587,50 distinct items in one hour (median active user 1)
+burst_user,user,u03623,20.136165907629085,40 distinct items in one hour (median active user 1)
+burst_user,user,u00982,19.081339206196454,34 distinct items in one hour (median active user 1)
+burst_user,user,u03484,18.888088960374777,33 distinct items in one hour (median active user 1)
+burst_user,user,u00794,18.272266826168007,30 distinct items in one hour (median active user 1)
+burst_user,user,u04124,18.05366800734807,29 distinct items in one hour (median active user 1)
+burst_user,user,u02595,17.59371553076839,27 distinct items in one hour (median active user 1)
+burst_user,user,u02313,16.838190962055034,24 distinct items in one hour (median active user 1)
+burst_user,user,u01408,15.350567286626971,19 distinct items in one hour (median active user 1)
+burst_user,user,u03353,15.350567286626971,19 distinct items in one hour (median active user 1)
+burst_user,user,u03510,15.350567286626971,19 distinct items in one hour (median active user 1)
+burst_user,user,u04147,15.350567286626971,19 distinct items in one hour (median active user 1)
+burst_user,user,u03379,14.648163848908128,17 distinct items in one hour (median active user 1)
+burst_user,user,u01074,14.267107756641806,16 distinct items in one hour (median active user 1)
+burst_user,user,u00705,13.862943611198906,15 distinct items in one hour (median active user 1)
+burst_user,user,u01519,13.862943611198906,15 distinct items in one hour (median active user 1)
+category_mismatch,item,Q661378,0.9999999999999998,"labelled CulturalInfluence, but 100% of its 20 nearest items are Artwork"
+category_mismatch,item,Q930137,0.9479151177754348,"labelled CulturalInfluence, but 95% of its 20 nearest items are Artwork"
+category_mismatch,item,Q192488,0.926861709038213,"labelled Artist, but 93% of its 20 nearest items are Artwork"
+category_mismatch,item,Q44248,0.7590199086832347,"labelled HistoricalContext, but 76% of its 20 nearest items are MainSubject"
+category_mismatch,item,Q434932,0.5985460328915257,"labelled HistoricalContext, but 60% of its 20 nearest items are CulturalInfluence"
+category_mismatch,item,Q265665,0.5928838086795046,"labelled Artist, but 59% of its 20 nearest items are CulturalInfluence"
+category_mismatch,item,Q37853,0.5654089150837037,"labelled HistoricalContext, but 57% of its 20 nearest items are ArtMovement"
+category_mismatch,item,Q186030,0.5388133835396084,"labelled CulturalInfluence, but 54% of its 20 nearest items are ArtMovement"
+coordinated_users,user,u01194,2.0,"group 1227 of 2 users, best Jaccard 1.00 on 4 items"
+coordinated_users,user,u00296,2.0,"group 1227 of 2 users, best Jaccard 1.00 on 4 items"
+coordinated_users,user,u00452,1.5555555555555556,"group 668 of 2 users, best Jaccard 0.78 on 8 items"
+coordinated_users,user,u02166,1.5555555555555556,"group 668 of 2 users, best Jaccard 0.78 on 8 items"
+coordinated_users,user,u00118,1.4,"group 158 of 2 users, best Jaccard 0.70 on 8 items"
+coordinated_users,user,u00410,1.4,"group 158 of 2 users, best Jaccard 0.70 on 9 items"
+coordinated_users,user,u02369,1.3333333333333333,"group 1713 of 2 users, best Jaccard 0.67 on 6 items"
+coordinated_users,user,u03434,1.3333333333333333,"group 1713 of 2 users, best Jaccard 0.67 on 4 items"
+duplicate_rows,user,u01401,1,1 extra copies over 1 user-item-second keys
+item_spike,item,Q5599,7.224367049077374,"7 users on 2026-01-10, about 0.2 expected; 86% of them active 3 days or fewer in total"
+item_twin,item,Q1362030,2,title 'expressionism' is shared by 2 ids
+item_twin,item,Q80113,2,title 'expressionism' is shared by 2 ids

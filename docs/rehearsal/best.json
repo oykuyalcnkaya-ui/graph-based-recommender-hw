@@ -1,0 +1,63 @@
+{
+  "best_baseline": "iALS",
+  "params": {
+    "MostPopular": {},
+    "RecentPopular": {
+      "half_life": 120
+    },
+    "ItemKNN": {
+      "k": 100,
+      "shrink": 50
+    },
+    "EASE": {
+      "l2": 300
+    },
+    "iALS": {
+      "dim": 64,
+      "reg": 50,
+      "alpha": 5
+    },
+    "P3alpha": {
+      "k": 200,
+      "alpha": 0.4
+    },
+    "RP3beta": {
+      "k": 5000,
+      "alpha": 0.6,
+      "beta": 0.1
+    },
+    "LightGCN": {
+      "dim": 64,
+      "epochs": 10,
+      "batch": 4096,
+      "layers": 2,
+      "lr": 0.01,
+      "l2": 0.001,
+      "seed": 0
+    },
+    "SASRec": {
+      "dim": 64,
+      "max_len": 50,
+      "blocks": 2,
+      "heads": 2,
+      "epochs": 28,
+      "batch": 64,
+      "lr": 0.001,
+      "loss": "gbce",
+      "dropout": 0.2,
+      "neg": 64,
+      "t": 0.75,
+      "seed": 0
+    },
+    "TwoStage": {
+      "w_ret": 4,
+      "w_pop": 0.1,
+      "n_cand": 200,
+      "retrievers": [
+        "EASE",
+        "RP3beta",
+        "RecentPopular"
+      ]
+    }
+  }
+}

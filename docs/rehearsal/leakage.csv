@@ -1,0 +1,6 @@
+check,ok
+train ends before validation starts,True
+validation ends before test starts,True
+no test target was seen in the history,True
+every evaluated user has history,True
+rows are conserved,True

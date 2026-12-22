@@ -1,0 +1,5 @@
+check,value,minimum,ok
+interactions,61188.0,20000,True
+users,4256.0,1000,True
+items with interactions,2476.0,500,True
+weeks covered,47.7,8,True
