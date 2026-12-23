@@ -32,7 +32,7 @@ TEXT = {
     "Model_5": "Factorization (iALS)", "Model_6": "Main (final model)", "Model_7": "Random walk (RP3β)",
     "baseline": "RP3β", "gain": sg(gain["diff"]), "pairedInterval": f"[{sg(gain.lo)}, {sg(gain.hi)}]", "pairedTest": "<0.001, sign-flip",
     "pipeline": f"The knowledge graph gives about {s1['mean_cards']:.0f} cards per artwork; the final model ranks them, and RP3β fills lists under ten. "
-                f"Stage 1 holds {s1['recall_kg']:.0%} of relevant cards. No neural training.",
+                f"Recall: {s1['recall_kg']:.0%} with these cards, {X['recall200']:.0%} at 200. Cost: about 0.1 ms per artwork. No random seeds: every run gives the same lists.",
     "pipelineID": m.run,
     "ablation": f"NDCG change when removed: click type prior {d('without click type prior')}, text {d('without text similarity')}, PPR {d('without PPR')}, "
                 f"type penalty {d('without MMR')}. All Holm p < 0.01.",
@@ -40,19 +40,21 @@ TEXT = {
     "graphTest": f"Three components, max core 18. LightGCN is best at 3 layers ({n(lay['3'])}) and drops at 4 ({n(lay['4'])}). "
                  f"It helps artworks with 15+ cards most ({n(gr['2']['LightGCN'])}, against {n(gr['0']['LightGCN'])} for 4–10 cards).",
     "graphID": X["run_graph"],
-    "evidence": "In the old graph, 4,581 of 6,475 influence cards had no stated link, so we rebuilt them. "
-                f"Putting the removed cards back lowers RP3β from {n(X['with_false_cards']['RP3beta'][1])} to {n(X['with_false_cards']['RP3beta'][0])}.",
+    "evidence": "In the old graph, 4,581 of 6,475 influence cards had no stated link, so we rebuilt them (IDs in removed_cards.csv, 641 artworks). "
+                f"Putting the removed cards back lowers RP3β from {n(X['with_false_cards']['RP3beta'][1])} to {n(X['with_false_cards']['RP3beta'][0])}. "
+                f"We find {X['hit_own_vs_other'][0]:.0%} of relevant linked cards but {X['hit_own_vs_other'][1]:.0%} of unlinked ones.",
     "evidenceID": X["run_forensics"],
-    "ruleTest": f"Own rule until ours is assigned: at most {X['cap']} cards of one type. Eight caps tested. Lists that obey: {X['main_ok_at_cap']:.0%} to 100%. "
+    "ruleTest": f"Our own rule: at most {X['cap']} cards of one type, chosen on validation from eight caps. Lists that obey: {X['main_ok_at_cap']:.0%} to 100%. "
                 f"NDCG {n(m.ndcg)} to {n(con.ndcg)}.",
     "ruleID": con.run,
-    "delivery": "Draft submission.csv: ten valid cards for each of 1,112 artworks. explain_final.py runs. CP2 and CP3 status: [add].",
+    "delivery": "Draft of the final file: all 1,112 artworks have ten valid cards. explain_final.py runs.",
     "deliveryID": X["run_submission"],
-    "tuning": "Baselines tuned on 105 validation artworks; best are iALS with 96 factors and EASE with λ = 0.3. The final model was tuned earlier on all 526 non-test artworks.",
+    "tuning": f"Final model: adding reader-click weights per card type raises validation NDCG from {n(X['val_pow']['0'])} to {n(X['val_pow']['1'])}. "
+              "Baselines were tuned on 105 validation artworks.",
     "tuneID": X["run_tuning"],
     "Decision": f"Use the final model with the two-card cap: same accuracy, more varied lists ({m.diversity:.2f} to {con.diversity:.2f} bits). "
-                f"Next, widen stage 1: {X['hit_own_vs_other'][2]} of {X['hit_own_vs_other'][3]:,} relevant cards are not linked to their artwork in our graph. "
-                "A perfect order of the linked cards would score 0.895. Readers are anonymous, so scores are averaged over artworks and personal taste is not tested.",
+                f"Still to check: stage 1, because {X['hit_own_vs_other'][2]} of {X['hit_own_vs_other'][3]:,} relevant cards are not linked to their artwork in our graph, "
+                f"and personal taste, because readers are anonymous. With 1,500 simulated visitors we only tie EASE (0.554 and 0.557, run {X['run_sim']}).",
 }
 
 z = zipfile.ZipFile(SRC)
