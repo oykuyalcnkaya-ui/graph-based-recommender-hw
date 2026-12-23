@@ -47,12 +47,12 @@ TEXT = {
     "ruleTest": f"Our own rule: at most {X['cap']} cards of one type, chosen on validation from eight caps. Lists that obey: {X['main_ok_at_cap']:.0%} to 100%. "
                 f"NDCG {n(m.ndcg)} to {n(con.ndcg)}.",
     "ruleID": con.run,
-    "delivery": "Draft of the final file, with the two-card rule: all 1,112 artworks have ten valid cards. explain_final.py runs.",
+    "delivery": "Draft of the final file, with the two-card rule: all 1,112 artworks have ten valid cards. The explain script runs.",
     "deliveryID": X["run_submission"],
     "tuning": f"Final model: adding reader-click weights per card type raises validation NDCG from {n(X['val_pow']['0'])} to {n(X['val_pow']['1'])}. "
               "Baselines were tuned on 105 validation artworks.",
     "tuneID": X["run_tuning"],
-    "Decision": f"Use the final model with the two-card cap: same accuracy, more varied lists ({m.diversity:.2f} to {con.diversity:.2f} bits). "
+    "Decision": f"Use the final model with the two-card cap: only 0.001 lower NDCG, more varied lists ({m.diversity:.2f} to {con.diversity:.2f} bits). "
                 f"Still to check: stage 1, because {X['hit_own_vs_other'][2]} of {X['hit_own_vs_other'][3]:,} relevant cards are not linked to their artwork in our graph, "
                 f"and personal taste, because readers are anonymous. With 1,500 simulated visitors we only tie EASE (0.554 and 0.557, run {X['run_sim']}).",
 }
