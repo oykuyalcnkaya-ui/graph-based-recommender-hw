@@ -47,7 +47,7 @@ TEXT = {
     "ruleTest": f"Our own rule: at most {X['cap']} cards of one type, chosen on validation from eight caps. Lists that obey: {X['main_ok_at_cap']:.0%} to 100%. "
                 f"NDCG {n(m.ndcg)} to {n(con.ndcg)}.",
     "ruleID": con.run,
-    "delivery": "Draft of the final file: all 1,112 artworks have ten valid cards. explain_final.py runs.",
+    "delivery": "Draft of the final file, with the two-card rule: all 1,112 artworks have ten valid cards. explain_final.py runs.",
     "deliveryID": X["run_submission"],
     "tuning": f"Final model: adding reader-click weights per card type raises validation NDCG from {n(X['val_pow']['0'])} to {n(X['val_pow']['1'])}. "
               "Baselines were tuned on 105 validation artworks.",
