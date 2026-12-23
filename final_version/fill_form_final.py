@@ -24,15 +24,15 @@ d = lambda x: sg(-t.loc[("Main", x), "diff"])
 s1, rm, gr = X["stage1"], X["removed"], X["groups"]
 TEXT = {
     "Project_title": "Recommending Context for Art",
-    "Project_objective": "For each artwork (our “user”), rank the ten context cards that best help people understand it.",
-    "events": "13,686", "users": "1,112", "items": "1,526", "weeks": "52", "dataID": X["run_data"],
-    "trainEnd": "421 art.", "validEnd": "105 art.", "testEnd": "534 art.", "cohort": "artworks; 534",
+    "Project_objective": "Given the artwork a person is viewing, rank the ten context cards that best help them understand it.",
+    "events": "1.80M clicks", "users": "anonymous", "items": "1,526", "weeks": "52", "dataID": X["run_data"],
+    "trainEnd": "421 art.", "validEnd": "105 art.", "testEnd": "534 art.", "cohort": "534 artworks",
     "positive": "reader clicks (358), article links (176)", "catalog": "all cards with an article",
     "leakage": "no test-artwork clicks used in training", "diversity": "card-type entropy, in bits",
     "Model_5": "Factorization (iALS)", "Model_6": "Main (final model)", "Model_7": "Random walk (RP3β)",
     "baseline": "RP3β", "gain": sg(gain["diff"]), "pairedInterval": f"[{sg(gain.lo)}, {sg(gain.hi)}]", "pairedTest": "<0.001, sign-flip",
     "pipeline": f"The knowledge graph gives about {s1['mean_cards']:.0f} cards per artwork; the final model ranks them, and RP3β fills lists under ten. "
-                f"Stage 1 holds {s1['recall_kg']:.0%} of clicked cards. No neural training.",
+                f"Stage 1 holds {s1['recall_kg']:.0%} of relevant cards. No neural training.",
     "pipelineID": m.run,
     "ablation": f"NDCG change when removed: click type prior {d('without click type prior')}, text {d('without text similarity')}, PPR {d('without PPR')}, "
                 f"type penalty {d('without MMR')}. All Holm p < 0.01.",
@@ -46,12 +46,13 @@ TEXT = {
     "ruleTest": f"Own rule until ours is assigned: at most {X['cap']} cards of one type. Eight caps tested. Lists that obey: {X['main_ok_at_cap']:.0%} to 100%. "
                 f"NDCG {n(m.ndcg)} to {n(con.ndcg)}.",
     "ruleID": con.run,
-    "delivery": "Draft submission.csv: all 1,112 artworks have ten valid cards. explain_final.py runs. CP2 and CP3 status: [add].",
+    "delivery": "Draft submission.csv: ten valid cards for each of 1,112 artworks. explain_final.py runs. CP2 and CP3 status: [add].",
     "deliveryID": X["run_submission"],
     "tuning": "Baselines tuned on 105 validation artworks; best are iALS with 96 factors and EASE with λ = 0.3. The final model was tuned earlier on all 526 non-test artworks.",
     "tuneID": X["run_tuning"],
     "Decision": f"Use the final model with the two-card cap: same accuracy, more varied lists ({m.diversity:.2f} to {con.diversity:.2f} bits). "
-                f"Next, widen stage 1: {X['hit_own_vs_other'][2]} of {X['hit_own_vs_other'][3]:,} clicked cards are not linked to their artwork in our graph.",
+                f"Next, widen stage 1: {X['hit_own_vs_other'][2]} of {X['hit_own_vs_other'][3]:,} relevant cards are not linked to their artwork in our graph. "
+                "A perfect order of the linked cards would score 0.895. Readers are anonymous, so scores are averaged over artworks and personal taste is not tested.",
 }
 
 z = zipfile.ZipFile(SRC)
