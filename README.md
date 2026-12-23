@@ -43,3 +43,18 @@ When the issued copy arrives, put its `interactions.csv` and `items.csv` in `dat
 Full run on our own upload, 1,226 test users, to prove the pipeline works. Tables are in `docs/rehearsal/`.
 Best baseline: iALS, NDCG@10 0.0594. Two-stage: 0.0551. The gap is not significant, and removing the gSASRec
 re-ranker improves the two-stage model. The retrieval weight was chosen at the edge of its grid, so the grid is now wider.
+
+## Week 12 one-pager
+
+Uses the unchanged project interactions (45,040 rows, 3,563 users, 221 cards; no timestamps) and the exam notebook's own split and metrics.
+
+```bash
+python scripts/rebuild_interactions.py   # writes data/, checks the counts against the notebook
+python onepager.py check                 # re-runs the notebook's scores
+python onepager.py tune                  # validation split only
+python onepager_test.py test             # then: layers, extras
+python explain.py --user 100
+python scripts/fill_form.py "Week 12 - Project One-Pager.docx" filled.docx
+```
+
+Tables land in `runs/onepager/`; each score's run ID is in `mlflow.db`. `make_smoke.sh` covers the earlier time-split pipeline, not these scripts.
