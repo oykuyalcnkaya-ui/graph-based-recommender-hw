@@ -157,7 +157,7 @@ cards = pd.read_csv(HERE.parent / "data" / "cards.csv", usecols=["artwork_qid", 
 time_ = pd.read_csv(RUNS / "time_split.csv").set_index(["split", "method"])
 err = pd.read_csv(RUNS / "errors.csv").set_index(["kind", "group"]).value
 groups = pd.read_csv(RUNS / "graph_groups.csv").set_index("group")
-flag = pd.read_csv(RUNS / "without_flagged.csv").set_index("model")
+flag = pd.read_csv(RUNS / "without_spikes.csv").set_index("model")
 mf, towers, trees = (pd.read_csv(RUNS / f"tuning_{p}.csv") for p in ("mf", "towers", "trees"))
 g, seeds = M("graph_stats"), [M(f"main_seed_{s}") for s in (2026, 2027, 2028)]
 mean = lambda k: sum(s[k] for s in seeds) / 3
@@ -268,17 +268,18 @@ d = M("graph_depth")
 small, large = groups.iloc[0], groups.iloc[2]
 para(f"**When do more layers hurt?** LightGCN is best with 3 layers ({f3(d['layers_3'])}) and gets worse from 4 layers ({f3(d['layers_4'])}). We think that with many layers all artworks start to look the same, because they share cards like oil paint. This is called over-smoothing.")
 para(f"**Which artworks gain?** The random walk helps most when an artwork has few cards. With 4–10 cards it is {small.RP3beta - small.ItemKNN:.3f} better than ItemKNN, and with 15–25 cards only {large.RP3beta - large.ItemKNN:.3f}. LightGCN is the opposite and needs many links.")
-fr, fl = flag.loc["RP3beta"], flag.loc["LightGCN"]
-para(f"**Without the problem artworks.** In our old data, {M('without_flagged_RP3beta')['flagged']:.0f} artworks had wrong cards (Section 8). When we leave them out of the training, RP3β improves from {f3(fr.all_artworks)} to {f3(fr.without_flagged)} on the other artworks "
-     f"(run {fr.run}). LightGCN stays the same (run {fl.run}).")
+fr, fl, sp = flag.loc["RP3beta"], flag.loc["LightGCN"], M("click_spikes")
+para(f"**Without the strange artworks.** {sp['artworks']:.0f} artworks have a sudden jump in clicks (Section 8). We left them out of the training and tested on the other {M('spikes_RP3beta')['tested']:.0f} test artworks. RP3β goes from {f3(fr.all_artworks)} to {f3(fr.without_spikes)} "
+     f"(p = {fr.p:.2f}, run {fr.run}) and LightGCN from {f3(fl.all_artworks)} to {f3(fl.without_spikes)} (p = {fl.p:.2f}, run {fl.run}). These changes are too small to count as real.")
 
-heading("8. A problem in our data")
-para("We did not get a changed copy of our data from the instructor, so we could not search for planted changes. But we found a real problem ourselves.")
-bullets(["**What we saw:** in the old version of our data, some influence cards made no sense. The Starry Night (1889) had Picasso as an influence, but he was born in 1881. The current data no longer has this card.",
-         "**Why it happened:** our old code ignored the direction of “influenced by”. It also called every artist two steps away an influence.",
-         "**How we checked:** we compared all 6,475 influence cards with Wikidata. For 4,581 of them (71%), Wikidata states no such influence.",
-         "**What we did:** we built the cards again with the correct direction. This removed 4,766 cards from 641 artworks. The IDs are in removed_cards.csv.",
-         "**Effect:** with the wrong cards, RP3β drops from 0.719 to 0.688 (run d5181b, mlflow_final.db)."])
+heading("8. Checking our data")
+para("We did not get a changed copy of our data from the instructor, so we could not search for planted changes. Instead, we looked for strange patterns in our own data.")
+jump = pd.read_csv(RUNS / "click_spikes.csv").set_index("artwork").loc["Beauty Revealed"]
+bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We call it a jump if the best month has at least five times the clicks of a usual month, and at least 100 clicks.",
+         f"**What we found:** {sp['artworks']:.0f} of the 1,112 artworks {R('click_spikes')}. For example, Beauty Revealed usually has about {jump.usual_month:.0f} clicks a month, but it had {jump.clicks:,} in October 2026. The IDs are in runs/click_spikes.csv.",
+         "**Why it happens:** we do not know. The file has only monthly totals, so we cannot see who clicked or why.",
+         f"**Does it matter?** Only a little. These artworks have {sp['share_of_clicks']:.0%} of all clicks. For {sp['compared']:.0f} of them in the test, we replaced the jump with a usual month. The NDCG of the new model went from {f3(sp['ndcg_real_clicks'])} to {f3(sp['ndcg_usual_month'])}.",
+         "**What we did:** we kept them, because we have no proof that these clicks are wrong."])
 
 heading("9. Where the model still fails")
 caption(f"**Table 4.** Errors of the new model {R('errors')}.", True)
@@ -287,7 +288,7 @@ table(["Group", "Count", "Result"], [
     ["Artworks, a relevant card not linked", "223", f"NDCG {f3(err['missing links', 'some relevant card not linked'])}"],
     ["Relevant cards, linked", "924", f"{err['link', 'linked']:.0%} found"], ["Relevant cards, not linked", "549", f"{err['link', 'not linked']:.0%} found"],
     ["Relevant artist cards", "669", f"{err['type', 'Artist']:.0%} found"], ["Relevant influence cards", "232", f"{err['type', 'CulturalInfluence']:.0%} found"]], [5.0, 1.2, 2.2])
-para(f"The main problem is missing links. If a relevant card is linked to the artwork, the model almost always finds it. If not, it finds only {err['link', 'not linked']:.0%}. Our own model found 3% (run d5181b, mlflow_final.db). "
+para(f"The main problem is missing links. If a relevant card is linked to the artwork, the model almost always finds it. If not, it finds only {err['link', 'not linked']:.0%}. Our own model finds {M('errors')['project_model_not_linked']:.0%}. "
      "For example, readers of the painting Judith and Holofernes open the article about the story. That card is missing because we remove cards with the same name as the artwork.")
 
 heading("10. Submission")

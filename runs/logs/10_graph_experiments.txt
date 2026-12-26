@@ -24,8 +24,3 @@ By number of linked cards, run 962520
  4-10 cards       194        0.560    0.576    0.689     0.513 0.879          0.080           0.146
 11-14 cards       188        0.580    0.675    0.725     0.533 0.876          0.017           0.084
 15-25 cards       152        0.626    0.711    0.750     0.657 0.870          0.007           0.073
-
-622 flagged artworks, tested on 216 others
-   model  all_artworks  without_flagged  change  ci_low  ci_high      p    run
- RP3beta        0.7119           0.7363  0.0244  0.0020   0.0468 0.0362 bac5f4
-LightGCN        0.5704           0.5711  0.0007 -0.0193   0.0198 0.9407 e30d55

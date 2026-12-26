@@ -1,4 +1,4 @@
-"""3. Graph models: the artwork-card graph, random walk, LightGCN depth, artwork groups and wrong cards put back."""
+"""3. Graph models: the artwork-card graph, random walk, LightGCN depth and artwork groups."""
 import sys
 from pathlib import Path
 
@@ -26,20 +26,3 @@ group = np.digitize(n, np.percentile(n, [33.3, 66.7]), right=True)
 for g in range(3):
     k = group == g
     print(f"  {n[k].min()}-{n[k].max()} cards ({k.sum()} artworks): random walk {walk[k].mean():.3f}, LightGCN {gcn[k].mean():.3f}")
-
-removed = pd.read_csv(HERE / "data" / "removed_cards.csv")
-removed = removed[removed.artwork_qid.isin(A) & removed.context_qid.isin(C)]
-old = own.copy()
-old[removed.artwork_qid.map(A), removed.context_qid.map(C)] = True
-
-
-def score_old(S):
-    """Same ranking rule as top10(linked_first=True), but with the old, wrong links."""
-    s = S[TEST].astype(float) + np.random.default_rng(0).random((len(TEST), nC)) * 1e-9
-    s = (s - s.min(1, keepdims=True)) / (np.ptp(s, 1)[:, None] + 1e-12) + 10 * old[TEST]
-    s[~clickable[TEST]] = -1e9
-    return evaluate(np.argsort(-s, 1)[:, :K], TEST).ndcg.mean()
-
-
-print(f"\nWith the removed cards put back ({len(removed):,} of 4,766 are still in the catalogue): random walk {score_old(fit_random_walk(TUNING, links=old)):.3f}, "
-      f"LightGCN {score_old(fit_lightgcn(TUNING, links=old)):.3f}")

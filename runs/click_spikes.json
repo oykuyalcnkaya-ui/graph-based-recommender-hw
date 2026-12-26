@@ -1,0 +1,15 @@
+{
+ "run": "abc12b",
+ "metrics": {
+  "artworks": 30.0,
+  "in_test": 14.0,
+  "share_of_clicks": 0.08312548696994781,
+  "ndcg_real_clicks": 0.8023741161409507,
+  "ndcg_usual_month": 0.8130493460725562,
+  "compared": 13.0
+ },
+ "params": {
+  "times": 5,
+  "least": 100
+ }
+}

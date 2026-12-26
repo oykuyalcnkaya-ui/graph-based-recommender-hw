@@ -41,7 +41,10 @@ for name, k in {"1-3 artworks": d <= 3, "4-20 artworks": (d > 3) & (d <= 20), "o
     cards_group("card links", name, np.tile(k, (len(TEST), 1)))
 t = pd.DataFrame(rows)
 t.to_csv(track.OUT / "errors.csv", index=False)
-r = track.log("errors", {f"{x.kind}_{x.group}".replace(" ", "_").replace("-", "_"): x.value for x in t.itertuples()})
+project = top10(final_scores() + fill_scores(), TEST)                       # our own model, for comparison
+hit = np.array([np.isin(np.arange(nC), x) for x in project])
+r = track.log("errors", {**{f"{x.kind}_{x.group}".replace(" ", "_").replace("-", "_"): x.value for x in t.itertuples()},
+                         "project_model_linked": hit[rel & linked].mean(), "project_model_not_linked": hit[rel & ~linked].mean()})
 print(f"run {r}; value = NDCG@10 for artworks, share of relevant cards found for cards\n{t.round(3).to_string(index=False)}")
 worst = np.argsort(ndcg)[:8]
 label = cards.drop_duplicates("artwork_qid").set_index("artwork_qid").artwork_label

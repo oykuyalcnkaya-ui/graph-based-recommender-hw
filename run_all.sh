@@ -12,5 +12,5 @@ step 8_main_model/8a_tuning.py mf & a=$!; step 8_main_model/8_main_model.py seed
 step 8_main_model/8_main_model.py seed 2027 & c=$!; step 8_main_model/8_main_model.py seed 2028 & d=$!; all $a $b $c $d
 step 8_main_model/8_main_model.py report & a=$!; step 9_time_split/9_time_split.py & b=$!
 step 10_graph_experiments/10_graph_experiments.py & c=$!; step 8_main_model/8a_tuning.py towers & d=$!; all $a $b $c $d
-step 8_main_model/8a_tuning.py trees & a=$!; step 11_errors/11_errors.py & b=$!; step 12_submission/12_submission.py & c=$!; all $a $b $c
+step 8_main_model/8a_tuning.py trees & a=$!; step 11_errors/11_errors.py & b=$!; step 12_submission/12_submission.py & c=$!; step 13_click_spikes/13_click_spikes.py & d=$!; all $a $b $c $d
 $PY explain.py --user Q45585

@@ -1,4 +1,4 @@
-"""10. Graph: structure, LightGCN depth, which artworks gain, and training without the artworks flagged in forensics."""
+"""10. Graph: structure, LightGCN depth and which artworks gain."""
 import sys
 from pathlib import Path
 
@@ -44,24 +44,3 @@ t = pd.DataFrame(rows)
 t.to_csv(track.OUT / "graph_groups.csv", index=False)
 r = track.log("graph_groups", {f"{x.group}_{m}".replace(" ", "_"): getattr(x, m) for x in t.itertuples() for m in per})
 print(f"\nBy number of linked cards, run {r}\n{t.round(3).to_string(index=False)}")
-
-# ---- old graph with the wrong cards: train with and without the flagged artworks, test on the artworks that are not flagged
-removed = pd.read_csv(HERE / "data" / "removed_cards.csv")
-removed = removed[removed.artwork_qid.isin(A) & removed.context_qid.isin(C)]
-old = own.copy()
-old[removed.artwork_qid.map(A), removed.context_qid.map(C)] = True
-flagged = np.zeros(nA, bool)
-flagged[removed.artwork_qid.map(A)] = True
-clean_test, clean_train = TEST[~flagged[TEST]], TUNING[~flagged[TUNING]]
-no_flag = old & ~flagged[:, None]
-rows = []
-for name, fit in {"RP3beta": lambda tr, L: [fit_random_walk(tr, links=L)],
-                  "LightGCN": lambda tr, L: [fit_lightgcn(tr, seed=s, links=L) for s in seeds]}.items():
-    a = np.mean([ndcg(S, clean_test) for S in fit(TUNING, old)], 0)
-    b = np.mean([ndcg(S, clean_test) for S in fit(clean_train, no_flag)], 0)
-    lo, hi = bootstrap(b - a)
-    row = dict(all_artworks=a.mean(), without_flagged=b.mean(), change=(b - a).mean(), ci_low=lo, ci_high=hi, p=sign_flip_p(b - a))
-    rows.append(dict(model=name, **row, run=track.log(f"without_flagged_{name}", dict(row, flagged=flagged.sum(), tested=len(clean_test)))))
-t = pd.DataFrame(rows)
-t.to_csv(track.OUT / "without_flagged.csv", index=False)
-print(f"\n{flagged.sum()} flagged artworks, tested on {len(clean_test)} others\n{t.round(4).to_string(index=False)}")

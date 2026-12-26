@@ -1,5 +1,5 @@
 {
- "run": "59cb57",
+ "run": "4ae620",
  "metrics": {
   "label_reader_clicks": 0.8788271833906454,
   "label_article_links_only": 0.8682054777642307,
@@ -18,7 +18,9 @@
   "type_MaterialTechnique": 0.4545454545454545,
   "card_links_1_3_artworks": 0.5744400527009224,
   "card_links_4_20_artworks": 0.6123642439431912,
-  "card_links_over_20_artworks": 0.7288732394366197
+  "card_links_over_20_artworks": 0.7288732394366197,
+  "project_model_linked": 0.9577922077922078,
+  "project_model_not_linked": 0.025500910746812388
  },
  "params": {}
 }
