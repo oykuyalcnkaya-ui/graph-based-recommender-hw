@@ -1,0 +1,9 @@
+{
+ "run": "ec4a87",
+ "metrics": {
+  "rows": 11120.0,
+  "valid_artworks": 1112.0,
+  "overlap_with_23_december": 0.6125
+ },
+ "params": {}
+}

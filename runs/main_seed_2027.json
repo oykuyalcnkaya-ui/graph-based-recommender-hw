@@ -1,0 +1,32 @@
+{
+ "run": "bef01e",
+ "metrics": {
+  "recall": 0.8155201763324595,
+  "ndcg": 0.8751694087768407,
+  "mrr": 0.9850187265917603,
+  "recall_200": 0.9411606671068282,
+  "recall_200_no_text": 0.9270607083541684,
+  "train_seconds": 90.70555853843689,
+  "rerank_ms": 0.2952921256590425,
+  "parameters": 247811.0
+ },
+ "params": {
+  "dim": 64,
+  "hidden": 128,
+  "dropout": 0.3,
+  "lr": 0.003,
+  "l2": 0.0001,
+  "epochs": 150,
+  "link_weight": 1.0,
+  "use_text": true,
+  "use_id": true,
+  "max_leaf_nodes": 15,
+  "min_samples_leaf": 50,
+  "max_iter": 100,
+  "learning_rate": 0.05,
+  "l2_regularization": 5.0,
+  "max_features": 0.7,
+  "early_stopping": false,
+  "seed": 2027
+ }
+}

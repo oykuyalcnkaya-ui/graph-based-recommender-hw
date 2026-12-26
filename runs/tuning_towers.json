@@ -1,0 +1,12 @@
+{
+ "run": "44062b",
+ "metrics": {
+  "best_validation_ndcg": 0.6630873976421485,
+  "settings": 7.0
+ },
+ "params": {
+  "setting": "{'epochs': 300}",
+  "ndcg": 0.6630873976421485,
+  "recall_200": 0.9328523328523328
+ }
+}

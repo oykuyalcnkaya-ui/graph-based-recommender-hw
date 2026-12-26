@@ -1,0 +1,24 @@
+{
+ "run": "59cb57",
+ "metrics": {
+  "label_reader_clicks": 0.8788271833906454,
+  "label_article_links_only": 0.8682054777642307,
+  "readers_up_to_306_clicks": 0.9279960166205978,
+  "readers_over_306_clicks": 0.8296583501606929,
+  "missing_links_all_relevant_cards_linked": 0.9667746959735752,
+  "missing_links_some_relevant_card_not_linked": 0.7477908757514515,
+  "link_linked": 0.955988455988456,
+  "link_not_linked": 0.11961141469338189,
+  "type_ArtMovement": 0.6320346320346321,
+  "type_Artist": 0.8076731439960139,
+  "type_CulturalInfluence": 0.3232758620689655,
+  "type_Genre": 0.5916666666666666,
+  "type_HistoricalContext": 0.5390946502057614,
+  "type_MainSubject": 0.5781818181818181,
+  "type_MaterialTechnique": 0.4545454545454545,
+  "card_links_1_3_artworks": 0.5744400527009224,
+  "card_links_4_20_artworks": 0.6123642439431912,
+  "card_links_over_20_artworks": 0.7288732394366197
+ },
+ "params": {}
+}

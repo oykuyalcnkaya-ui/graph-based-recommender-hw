@@ -1,0 +1,16 @@
+2026/12/26 12:16:28 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /tmp/env/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+605 artworks have clicks in both periods; 94.2% of the later pairs were already clicked before
+        split                method  recall  ndcg   mrr  ci_low  ci_high  artworks    run
+same artworks Repeat earlier clicks   0.952 0.971 0.986   0.961    0.980       605 04c3ae
+same artworks               RP3beta   0.873 0.871 0.941   0.855    0.887       605 43a42b
+same artworks                  EASE   0.835 0.851 0.950   0.833    0.869       605 407e89
+ new artworks           MostPopular   0.768 0.559 0.576   0.528    0.590       309 38c92f
+ new artworks         RecentPopular   0.768 0.559 0.576   0.528    0.590       309 d828ae
+ new artworks               ItemKNN   0.745 0.534 0.548   0.499    0.568       309 35621e
+ new artworks                  EASE   0.737 0.601 0.669   0.566    0.636       309 591455
+ new artworks               RP3beta   0.817 0.702 0.749   0.669    0.734       309 99b8d1
+ new artworks              LightGCN   0.738 0.495 0.505   0.466    0.525       309 1f5ef3
+ new artworks         Project model   0.842 0.852 0.946   0.826    0.875       309 fe9d8b
+ new artworks                  Main   0.870 0.876 0.951   0.853    0.896       309 6f98b1
+Main - RP3beta: +0.174 [+0.148, +0.201], p = 0.0001, run 017e42
+Main - Project: +0.024 [+0.016, +0.033], p = 0.0001, run a38119

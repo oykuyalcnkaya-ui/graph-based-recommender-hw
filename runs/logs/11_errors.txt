@@ -1,0 +1,31 @@
+2026/12/26 12:16:28 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /tmp/env/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+run 59cb57; value = NDCG@10 for artworks, share of relevant cards found for cards
+    part          kind                         group   n  value  ci_low  ci_high
+artworks         label                 reader clicks 358  0.879   0.863    0.894
+artworks         label            article links only 176  0.868   0.848    0.888
+artworks       readers              up to 306 clicks 179  0.928   0.906    0.948
+artworks       readers               over 306 clicks 179  0.830   0.808    0.851
+artworks missing links     all relevant cards linked 311  0.967   0.956    0.976
+artworks missing links some relevant card not linked 223  0.748   0.733    0.763
+   cards          link                        linked 924  0.956     NaN      NaN
+   cards          link                    not linked 549  0.120     NaN      NaN
+   cards          type                   ArtMovement 154  0.632     NaN      NaN
+   cards          type                        Artist 669  0.808     NaN      NaN
+   cards          type             CulturalInfluence 232  0.323     NaN      NaN
+   cards          type                         Genre  40  0.592     NaN      NaN
+   cards          type             HistoricalContext  81  0.539     NaN      NaN
+   cards          type                   MainSubject 275  0.578     NaN      NaN
+   cards          type             MaterialTechnique  22  0.455     NaN      NaN
+   cards    card links                  1-3 artworks 506  0.574     NaN      NaN
+   cards    card links                 4-20 artworks 399  0.612     NaN      NaN
+   cards    card links              over 20 artworks 568  0.729     NaN      NaN
+
+Lowest scores:
+  Judith and Holofernes (Q3769182): 0.36, missed Judith and Holofernes
+  Adam and Eve (Q3605052): 0.38, missed 
+  Rest on the Flight into Egypt (Q19911632): 0.42, missed oil paint
+  Isabella d'Este (Q27980107): 0.44, missed Giulio Romano, Titian
+  Napoleon in the Wilderness (Q6965069): 0.48, missed Leonora Carrington
+  Adoration of the Magi (Q1638622): 0.49, missed Filippino Lippi, Biblical Magi, Rogier van der Weyden
+  Adoration of the Magi (Q488825): 0.49, missed Lorenzo de' Medici, Agnolo Poliziano, Piero di Cosimo de' Medici
+  Jupiter and Io (Q700834): 0.49, missed Metamorphoses, Jupiter, Venus

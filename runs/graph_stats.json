@@ -1,0 +1,21 @@
+{
+ "run": "1ccd87",
+ "metrics": {
+  "edges": 13686.0,
+  "artworks": 1112.0,
+  "cards": 1526.0,
+  "components": 3.0,
+  "largest_component": 2628.0,
+  "max_core": 18.0,
+  "nodes_in_max_core": 39.0,
+  "communities": 15.0,
+  "modularity": 0.5908774109588751,
+  "artwork_degree_mean": 12.307553956834532,
+  "artwork_degree_max": 25.0,
+  "card_degree_median": 2.0,
+  "card_degree_max": 1009.0,
+  "cards_with_one_link": 0.49606815203145477,
+  "share_of_links_top_1pct": 0.2832821861756539
+ },
+ "params": {}
+}

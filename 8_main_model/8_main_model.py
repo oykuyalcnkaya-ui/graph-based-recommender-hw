@@ -14,6 +14,18 @@ import track  # noqa: E402
 from main_model import *  # noqa: E402
 
 
+def explain_rows(S, a, c, x, trees, n=20):
+    """For the n best cards of every artwork: how much the score drops when a feature group gets a typical value."""
+    keep = (np.argsort(np.argsort(-S, 1), 1) < n)[a, c]
+    typical, x, t = np.nanmedian(x, 0), x[keep], pd.DataFrame(dict(artwork=a[keep], card=c[keep]))
+    t["score"] = trees(x)
+    for group, names in FEATURES.items():
+        y = x.copy()
+        y[:, [NAMES.index(n) for n in names]] = typical[[NAMES.index(n) for n in names]]
+        t[group] = t.score - trees(y)
+    return t
+
+
 def one_seed(seed):
     """Scores of the full model and its ablations for every artwork, saved in runs/."""
     t0 = time.time()
@@ -31,6 +43,7 @@ def one_seed(seed):
     # same models, whole catalogue and every artwork, for submission.csv
     _, a, c, x = candidate_table(np.arange(nA), TUNING, seed, only_clickable=False)
     out["all"] = as_matrix(a, c, trees(x))
+    explain_rows(out["all"], a, c, x, trees).to_csv(track.OUT / f"explain_{seed}.csv.gz", index=False)
     np.savez_compressed(track.OUT / f"scores_{seed}.npz", **{k: v.astype(np.float32) for k, v in out.items()})
     rel = gain[TEST] > 0
     recall = lambda k: ((rel & k[TEST]).sum(1) / rel.sum(1)).mean()

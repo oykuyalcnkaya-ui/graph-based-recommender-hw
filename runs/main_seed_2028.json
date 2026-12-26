@@ -1,0 +1,32 @@
+{
+ "run": "f8846c",
+ "metrics": {
+  "recall": 0.8150448815899086,
+  "ndcg": 0.8752552370052146,
+  "mrr": 0.9850811485642946,
+  "recall_200": 0.9409680733510932,
+  "recall_200_no_text": 0.9270270688431185,
+  "train_seconds": 89.12492442131042,
+  "rerank_ms": 0.2978267741114013,
+  "parameters": 247811.0
+ },
+ "params": {
+  "dim": 64,
+  "hidden": 128,
+  "dropout": 0.3,
+  "lr": 0.003,
+  "l2": 0.0001,
+  "epochs": 150,
+  "link_weight": 1.0,
+  "use_text": true,
+  "use_id": true,
+  "max_leaf_nodes": 15,
+  "min_samples_leaf": 50,
+  "max_iter": 100,
+  "learning_rate": 0.05,
+  "l2_regularization": 5.0,
+  "max_features": 0.7,
+  "early_stopping": false,
+  "seed": 2028
+ }
+}

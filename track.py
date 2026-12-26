@@ -4,7 +4,7 @@ import os
 import time
 from pathlib import Path
 
-os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"
+os.environ["MLFLOW_DISABLE_TELEMETRY"], os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "true", "1"
 import mlflow  # noqa: E402
 
 HERE = Path(__file__).resolve().parent

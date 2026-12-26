@@ -1,0 +1,31 @@
+2026/12/26 12:16:39 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /tmp/env/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+Graph, run 1ccd87
+edges                      13686.000
+artworks                    1112.000
+cards                       1526.000
+components                     3.000
+largest_component           2628.000
+max_core                      18.000
+nodes_in_max_core             39.000
+communities                   15.000
+modularity                     0.591
+artwork_degree_mean           12.308
+artwork_degree_max            25.000
+card_degree_median             2.000
+card_degree_max             1009.000
+cards_with_one_link            0.496
+share_of_links_top_1pct        0.283
+Biggest cards: oil paint (1009), canvas (750), religious art (313), panel (245), Dutch Golden Age painting (203)
+
+LightGCN depth: {1: 0.545, 2: 0.561, 3: 0.563, 4: 0.556, 6: 0.538} run 798b9f
+
+By number of linked cards, run 962520
+      group  artworks  MostPopular  ItemKNN  RP3beta  LightGCN  Main  walk_gain_low  walk_gain_high
+ 4-10 cards       194        0.560    0.576    0.689     0.513 0.879          0.080           0.146
+11-14 cards       188        0.580    0.675    0.725     0.533 0.876          0.017           0.084
+15-25 cards       152        0.626    0.711    0.750     0.657 0.870          0.007           0.073
+
+622 flagged artworks, tested on 216 others
+   model  all_artworks  without_flagged  change  ci_low  ci_high      p    run
+ RP3beta        0.7119           0.7363  0.0244  0.0020   0.0468 0.0362 bac5f4
+LightGCN        0.5704           0.5711  0.0007 -0.0193   0.0198 0.9407 e30d55
