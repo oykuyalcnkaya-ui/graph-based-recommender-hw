@@ -1,7 +1,8 @@
-data/
-data_smoke/
-runs/
-mlflow.db*
-mlruns/
 __pycache__/
 *.pyc
+.venv/
+runs_smoke/
+mlflow_smoke.db
+runs/scores_*.npz
+.DS_Store
+data_smoke/

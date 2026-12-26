@@ -1,0 +1,14 @@
+{
+ "run": "40a9f7",
+ "metrics": {
+  "best_validation_ndcg": 0.649544230614879,
+  "settings": 54.0
+ },
+ "params": {
+  "weight": 100,
+  "dim": 96,
+  "reg": 30,
+  "linked_first": true,
+  "ndcg": 0.649544230614879
+ }
+}

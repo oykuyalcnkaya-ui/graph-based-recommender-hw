@@ -1,7 +1,5 @@
-numpy
-pandas
-scipy
-scikit-learn
-networkx
-torch
-mlflow
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+torch>=2.3
+networkx>=3.2
