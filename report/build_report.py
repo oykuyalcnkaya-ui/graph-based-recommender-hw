@@ -191,7 +191,7 @@ para("In our project, a visitor looks at an artwork and we show cards that help 
 para("Our main results:")
 bullets([f"The new model reaches NDCG@10 = {f3(main.ndcg)}. Our own model reaches {f3(project.ndcg)} and the best baseline {f3(walk.ndcg)}.",
          "The new model is better mainly because it can also find relevant cards that are missing from our graph.",
-         "The new model is best at finding artist cards and weakest at finding influence cards."])
+         f"When Wikidata connects a relevant card to the artwork, the new model shows it {err['link', 'linked']:.0%} of the time."])
 
 heading("2. Data")
 para(f"We used the last version of our project data, with 1,112 artworks and {g['cards']:,.0f} cards. There are {g['edges']:,.0f} links between them, which come from Wikidata [1]. Each card has a short text from Wikipedia.")
@@ -293,15 +293,18 @@ bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We cal
 
 heading("9. Where the model still fails")
 N = lambda kind, group: f"{err_n[kind, group]:,}"
-para("Readers clicked some cards that are not in our list of ten. We checked for which kinds of cards and artworks this happens most.")
-caption(f"**Table 4.** Relevant cards by type, and how many of them are in the ten cards of the new model {R('errors')}.", True)
-kinds = [("Artist", "Artist"), ("MainSubject", "Main subject"), ("ArtMovement", "Art movement"), ("Genre", "Genre"), ("HistoricalContext", "Historical context"),
-         ("MaterialTechnique", "Material and technique"), ("CulturalInfluence", "Influence")]
-table(["Card type", "Relevant cards", "In our ten"], [[label, N("type", k), f"{err['type', k]:.0%}"] for k, label in kinds], [4.0, 2.4, 2.0])
-para("**By card type.** The model is best at artists and main subjects. It is weakest at influences.")
+para("Some relevant cards are not in our list of ten. We checked for which cards and artworks this happens.")
+caption(f"**Table 4.** Relevant cards that Wikidata connects to the artwork, and how many of them are in the ten cards of the new model {R('errors')}.", True)
+kinds = [("Artist", "Artist"), ("MainSubject", "Main subject"), ("HistoricalContext", "Historical context"), ("ArtMovement", "Art movement"), ("Genre", "Genre"),
+         ("CulturalInfluence", "Influence"), ("MaterialTechnique", "Material and technique")]
+table(["Card type", "Relevant cards", "In our ten"], [[label, N("linked type", k), f"{err['linked type', k]:.0%}"] for k, label in kinds], [4.0, 2.4, 2.0])
+e = M("errors")
+para(f"**By card type.** The model shows almost all artists and main subjects. Influences change from artwork to artwork: {e['influence_artworks']:.0f} artworks have relevant influence cards, and the model shows all of them for {e['influence_all_found']:.0f} and none for {e['influence_none_found']:.0f}. "
+     "The last three types have few cards, so their percentages are less certain.")
 few, many = [k for k in err["readers"].index if k.startswith("up to")][0], [k for k in err["readers"].index if k.startswith("over")][0]
 para(f"**By artwork.** Artworks with many clicks are harder. Their NDCG is {f3(err['readers', many])}, and for artworks with fewer clicks it is {f3(err['readers', few])}.")
-para(f"**Why cards are missed.** Most missed cards are not connected to the artwork in our Wikidata graph. This does not mean that our lists are bad: these cards get only {M('errors')['clicks_not_linked']:.0%} of the clicks on relevant cards.")
+para(f"**What we could get from Wikidata.** {N('link', 'not linked')} other relevant cards are not connected to the artwork in our Wikidata data, and the model shows only {err['link', 'not linked']:.0%} of them. This does not mean that our lists are bad: "
+     f"these cards get only {e['clicks_not_linked']:.0%} of the clicks on relevant cards.")
 
 heading("10. Submission")
 star = sub[sub.user_id == "Q45585"].sort_values("rank")
@@ -316,7 +319,7 @@ para(f"We did not get a business rule. In the one-pager we tried our own: at mos
 heading("11. Limits and next steps")
 bullets(["We have no individual users, so we cannot test personal taste here. We test that in our app.", "Readers click links at the top of an article more often. So clicks also depend on the page, not only on interest.",
          "While we were building our own model, we compared its first and final versions on these same test artworks. We also corrected some subject cards after a first test of the new model, and then ran everything again. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
-         "Influence cards are still hard to predict (Section 9). Next, we would try to improve them."])
+         "Our cards depend on what Wikidata lists (Section 9). Next, we would add other sources, for example for influences."])
 para("**Run IDs.** The grey codes are run IDs in mlflow_report.db. make_smoke.sh runs the whole pipeline in a few minutes.")
 
 heading("References")

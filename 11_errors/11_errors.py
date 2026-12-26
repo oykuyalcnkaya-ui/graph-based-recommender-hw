@@ -36,14 +36,19 @@ cards_group("link", "linked", linked)
 cards_group("link", "not linked", ~linked)
 for i, name in enumerate(type_names):
     cards_group("type", name, type_of[TEST] == i)
+    cards_group("linked type", name, linked & (type_of[TEST] == i))      # only here the type is certain, not the card's usual type
 d = own.sum(0)
 for name, k in {"1-3 artworks": d <= 3, "4-20 artworks": (d > 3) & (d <= 20), "over 20 artworks": d > 20}.items():
     cards_group("card links", name, np.tile(k, (len(TEST), 1)))
 t = pd.DataFrame(rows)
 t.to_csv(track.OUT / "errors.csv", index=False)
+influence = rel & linked & (type_of[TEST] == type_names.index("CulturalInfluence"))
+some = influence.any(1)
+share = (found * influence).sum(1)[some] / influence.sum(1)[some]            # per artwork
 project = top10(final_scores() + fill_scores(), TEST)                       # our own model, for comparison
 hit = np.array([np.isin(np.arange(nC), x) for x in project])
 r = track.log("errors", {**{f"{x.kind}_{x.group}".replace(" ", "_").replace("-", "_"): x.value for x in t.itertuples()},
+                         "influence_artworks": some.sum(), "influence_all_found": (share > 0.99).sum(), "influence_none_found": (share < 0.01).sum(),
                          "clicks_not_linked": clicks[:, TEST].sum(0)[rel & ~linked].sum() / clicks[:, TEST].sum(0)[rel].sum(),
                          "project_model_linked": hit[rel & linked].mean(), "project_model_not_linked": hit[rel & ~linked].mean()})
 print(f"run {r}; value = NDCG@10 for artworks, share of relevant cards found for cards\n{t.round(3).to_string(index=False)}")
