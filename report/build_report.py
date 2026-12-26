@@ -302,8 +302,8 @@ para("We did not get a business rule. In the one-pager we tried our own: at most
 
 heading("11. Limits and next steps")
 bullets(["We have no individual users, so we cannot test personal taste here. We test that in our app.", "Readers click links at the top of an article more often. So clicks also depend on the page, not only on interest.",
-         "We had tested older versions of our own model on the same test artworks, so the test set was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
-         "Next, we would add the missing links to the graph, because most errors come from there."])
+         "While we were building our own model, we compared its first and final versions on these same test artworks. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
+         "Some cards that readers click are not linked to the artwork in our graph (Section 9). Next, we would add these links, because most errors come from there."])
 para("**Run IDs.** The grey codes are run IDs in mlflow_report.db. IDs from the one-pager are in mlflow_final.db. make_smoke.sh runs the whole pipeline in a few minutes.")
 
 heading("References")
