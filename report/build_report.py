@@ -280,7 +280,7 @@ para(f"**When do more layers hurt?** LightGCN is best with 3 layers ({f3(d['laye
 para(f"**Which artworks gain?** LightGCN needs many links: it scores {f3(small.LightGCN)} for artworks with 4–10 cards and {f3(large.LightGCN)} for artworks with 15–25. For RP3β we see no clear gain over ItemKNN in any group: all three confidence intervals include zero.")
 fr, fl, sp = flag.loc["RP3beta"], flag.loc["LightGCN"], M("click_spikes")
 para(f"**Without the strange artworks.** {sp['artworks']:.0f} artworks have a sudden jump in clicks (Section 8). We left them out of the training and tested on the other {M('spikes_RP3beta')['tested']:.0f} test artworks. RP3β stays at {f3(fr.without_spikes)} "
-     f"(p = {fr.p:.2f}, run {fr.run}) and LightGCN from {f3(fl.all_artworks)} to {f3(fl.without_spikes)} (p = {fl.p:.2f}, run {fl.run}). These changes are too small to count as real.")
+     f"(p = {fr.p:.2f}, run {fr.run}) and LightGCN goes from {f3(fl.all_artworks)} to {f3(fl.without_spikes)} (p = {fl.p:.2f}, run {fl.run}). These changes are too small to count as real.")
 
 heading("8. Checking our data")
 para("We did not get a changed copy of our data from the instructor, so we could not search for planted changes. Instead, we looked for strange patterns in our own data.")
@@ -293,15 +293,14 @@ bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We cal
 
 heading("9. Where the model still fails")
 N = lambda kind, group: f"{err_n[kind, group]:,}"
-caption(f"**Table 4.** Errors of the new model {R('errors')}.", True)
-table(["Group", "Count", "Result"], [
-    ["Artworks, all relevant cards linked", N("missing links", "all relevant cards linked"), f"NDCG {f3(err['missing links', 'all relevant cards linked'])}"],
-    ["Artworks, a relevant card not linked", N("missing links", "some relevant card not linked"), f"NDCG {f3(err['missing links', 'some relevant card not linked'])}"],
-    ["Relevant cards, linked", N("link", "linked"), f"{err['link', 'linked']:.0%} found"], ["Relevant cards, not linked", N("link", "not linked"), f"{err['link', 'not linked']:.0%} found"],
-    ["Relevant artist cards", N("type", "Artist"), f"{err['type', 'Artist']:.0%} found"], ["Relevant influence cards", N("type", "CulturalInfluence"), f"{err['type', 'CulturalInfluence']:.0%} found"]], [5.0, 1.2, 2.2])
-para(f"The main problem is missing links. If a relevant card is linked to the artwork, the model almost always finds it. If not, it finds only {err['link', 'not linked']:.0%}. Our own model finds {M('errors')['project_model_not_linked']:.0%}. "
-     "For example, readers of La maja desnuda often open the article about Manuel Godoy, who owned the painting, but our graph does not link them. "
-     f"Still, the cards that are not linked get only {M('errors')['clicks_not_linked']:.0%} of the clicks on relevant cards.")
+para("A relevant card is a card that readers clicked (or that the article links to). A good list should contain it. So we counted how many relevant cards are in the ten cards of the new model.")
+caption(f"**Table 4.** Relevant cards that the new model shows {R('errors')}.", True)
+table(["Relevant cards", "Count", "In our ten"], [["Linked to the artwork in our graph", N("link", "linked"), f"{err['link', 'linked']:.0%}"],
+                                              ["Not linked in our graph", N("link", "not linked"), f"{err['link', 'not linked']:.0%}"]], [5.0, 1.2, 2.2])
+para(f"So the model almost never misses a card that is linked, but it misses most cards that are not linked. Our own model finds even fewer of these ({M('errors')['project_model_not_linked']:.0%}). "
+     "For example, readers of La maja desnuda often open the article about Manuel Godoy, who owned the painting, but our graph does not link him to it.")
+para(f"This lowers the score. {N('missing links', 'some relevant card not linked')} test artworks have at least one relevant card without a link, and their NDCG is {f3(err['missing links', 'some relevant card not linked'])}. "
+     f"For the other {N('missing links', 'all relevant cards linked')} it is {f3(err['missing links', 'all relevant cards linked'])}. Still, the cards without a link get only {M('errors')['clicks_not_linked']:.0%} of the clicks on relevant cards.")
 
 heading("10. Submission")
 star = sub[sub.user_id == "Q45585"].sort_values("rank")
