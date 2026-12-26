@@ -206,7 +206,7 @@ heading("3. How we tested")
 para(f"We put {n_test} artworks aside for the test. We trained on {n_tuning - n_valid} others and used {n_valid} to choose settings. After choosing the settings, we trained again on all {n_tuning}.")
 para(f"**Why we did not split only by time.** We tried it, and it was too easy. {M('time_repetition')['share_already_clicked']:.0%} of the artwork–card pairs clicked in the last three months had already been clicked before {R('time_repetition')}. "
      f"Just repeating the old clicks gives {f3(time_.loc[('same artworks', 'Repeat earlier clicks')].ndcg)} (run {time_.loc[('same artworks', 'Repeat earlier clicks')].run}). So we test on artworks that the models have not seen clicks for.")
-para("**Leakage.** The clicks of the test artworks are never used in training. We also compute popularity and card-type weights without them.")
+para("**No leakage.** Leakage means that a model sees the test answers during training, which makes its score too good. We avoid this: the clicks of the test artworks are never used in training, and we compute popularity and card-type weights without them.")
 para("**Scores.** Each model ranks all possible cards, not a small sample, and we look at the first ten:")
 bullets(["**Recall:** how many of the relevant cards are in the list.", "**NDCG:** are the most relevant cards at the top? 1 is a perfect order.", "**MRR:** how early the first relevant card comes.",
          "**Coverage:** the share of all cards that we recommend at least once.", "**Diversity:** how mixed the card types are in a list (entropy)."])
