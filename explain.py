@@ -1,7 +1,7 @@
 """Explains the main model's ten cards for one artwork.
 
 python explain.py --user Q45585          artwork ID (the user_id column of submission.csv)
-python explain.py --user "starry night"  or a part of its title
+python explain.py --user "The Starry Night"  or its title, or a part of it
 """
 import argparse
 
@@ -14,6 +14,8 @@ q = p.parse_args().user
 title = cards.drop_duplicates("artwork_qid").set_index("artwork_qid").artwork_label
 if q not in A:
     hits = title[title.str.contains(q, case=False, regex=False)]
+    exact = title[title.str.lower() == q.lower()]
+    hits = exact if len(exact) == 1 else hits
     if len(hits) != 1:
         raise SystemExit("\n".join(["No artwork found." if hits.empty else "Several artworks match, choose an ID:"] + [f"  {i}  {t}" for i, t in hits.items()]))
     q = hits.index[0]

@@ -9,7 +9,7 @@ For an artwork on screen, rank the ten context cards that best help a visitor un
     pip install -r requirements.txt
     ./make_smoke.sh                        # whole pipeline with one seed and short training
     ./run_all.sh                           # every new number of the report, about 20 minutes
-    python explain.py --user Q45585        # why these ten cards? Also takes a title: --user "starry night"
+    python explain.py --user Q45585        # why these ten cards? Also takes a title: --user "The Starry Night"
 
 Every script also runs alone, from any folder, for example `python 8_main_model/8_main_model.py`. No GPU or internet is needed.
 On Windows, run the two `.sh` files in Git Bash.
