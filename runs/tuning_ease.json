@@ -1,0 +1,13 @@
+{
+ "run": "a3fd8e",
+ "metrics": {
+  "best_validation_ndcg": 0.6598840712533861,
+  "settings": 84.0
+ },
+ "params": {
+  "weight": 3,
+  "lam": 1.0,
+  "linked_first": false,
+  "ndcg": 0.6598840712533861
+ }
+}

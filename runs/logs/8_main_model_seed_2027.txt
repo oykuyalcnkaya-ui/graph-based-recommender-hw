@@ -1,0 +1,1 @@
+seed 2027: NDCG@10 0.8693, recall@200 0.946, trained in 131 s, run cb42e1

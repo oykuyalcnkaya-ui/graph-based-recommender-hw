@@ -34,7 +34,7 @@ both = np.flatnonzero(seen)
 gain[:] = past
 add("same artworks", "Repeat earlier clicks", [top10(past, both)], both, past)
 add("same artworks", "RP3beta", [top10(fit_random_walk(both), both, True)], both, past)
-add("same artworks", "EASE", [top10(fit_ease(both), both, True)], both, past)
+add("same artworks", "EASE", [top10(fit_ease(both), both)], both, past)
 
 # ---- new artworks, later months
 train, test = TUNING[past[TUNING].any(1)], TEST[future[TEST].any(1)]
@@ -44,7 +44,7 @@ gain[:] = labels                                    # the clicks of the test art
 per = {}
 for name, S in {"MostPopular": fit_popular(train), "RecentPopular": fit_popular(train, months=9), "ItemKNN": fit_itemknn(train),
                 "EASE": fit_ease(train), "RP3beta": fit_random_walk(train)}.items():
-    per[name] = add("new artworks", name, [top10(S, test, True)], test, labels)
+    per[name] = add("new artworks", name, [top10(S, test, name != "EASE")], test, labels)
 per["LightGCN"] = add("new artworks", "LightGCN", [top10(fit_lightgcn(train, seed=s), test, True) for s in SEEDS], test, labels)
 per["Project"] = add("new artworks", "Project model", [top10(project_scores(train) + fill_scores(train), test)], test, labels)
 per["Main"] = add("new artworks", "Main", [top10(fit_main(test, train, s)[0], test) for s in SEEDS], test, labels)

@@ -1,0 +1,1 @@
+seed 2028: NDCG@10 0.8748, recall@200 0.946, trained in 123 s, run 9f240a

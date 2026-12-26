@@ -1,0 +1,13 @@
+{
+ "run": "a1374c",
+ "metrics": {
+  "best_validation_ndcg": 0.5406339432954196,
+  "settings": 24.0
+ },
+ "params": {
+  "weight": 10,
+  "layers": 2,
+  "linked_first": true,
+  "ndcg": 0.5406339432954196
+ }
+}

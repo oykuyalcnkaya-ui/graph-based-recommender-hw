@@ -1,11 +1,11 @@
 {
- "run": "7ccc96",
+ "run": "e03770",
  "metrics": {
-  "best_validation_ndcg": 0.8726972376446581,
+  "best_validation_ndcg": 0.8887895922367043,
   "settings": 6.0
  },
  "params": {
   "setting": "{'max_iter': 50}",
-  "ndcg": 0.8726972376446581
+  "ndcg": 0.8887895922367043
  }
 }

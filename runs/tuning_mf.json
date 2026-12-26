@@ -1,14 +1,14 @@
 {
- "run": "58ff03",
+ "run": "d8cc16",
  "metrics": {
-  "best_validation_ndcg": 0.649544230614879,
+  "best_validation_ndcg": 0.6547881042433724,
   "settings": 54.0
  },
  "params": {
   "weight": 100,
-  "dim": 96,
-  "reg": 30,
+  "dim": 192,
+  "reg": 3,
   "linked_first": true,
-  "ndcg": 0.649544230614879
+  "ndcg": 0.6547881042433724
  }
 }

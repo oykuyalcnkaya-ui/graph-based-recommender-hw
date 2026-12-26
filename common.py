@@ -1,7 +1,7 @@
 """Shared by all section files: data, models, ranking and metrics.
 
 One row = one artwork (the thing a visitor is looking at), one column = one context card.
-own[a, c]    True if card c is linked to artwork a in our graph (13,686 links)
+own[a, c]    True if card c is linked to artwork a in our graph (14,015 links)
 gain[a, c]   relevance: log2(1 + Wikipedia reader clicks from the artwork's article to the card's article);
              for artworks nobody clicked from, 1 / log2(2 + link position in the article)
 clickable    True if both have an article in a shared Wikipedia language (only these can be recommended in the test)
@@ -100,7 +100,7 @@ def fit_random_walk(train, weight=10, alpha=1.5, beta=0.6, links=own):
     return links @ W
 
 
-def fit_ease(train, weight=2, lam=0.3):
+def fit_ease(train, weight=3, lam=1):
     X = links_and_clicks(train, weight)
     P = np.linalg.inv(X.T @ X + lam * np.eye(nC))
     B = -P / np.diag(P)
@@ -108,7 +108,7 @@ def fit_ease(train, weight=2, lam=0.3):
     return own @ B
 
 
-def fit_itemknn(train, weight=30, k=20, shrink=100):
+def fit_itemknn(train, weight=3000, k=10, shrink=3000):
     X = links_and_clicks(train, weight)
     n = np.sqrt((X**2).sum(0))
     S = (X.T @ X) / (np.outer(n, n) + shrink + 1e-9)
@@ -187,7 +187,7 @@ def top10(S, rows, linked_first=False, only_clickable=True):
     """Ten best cards for each artwork in `rows`, from the whole catalogue."""
     s = S[rows].astype(float)
     s = s + np.random.default_rng(0).random(s.shape) * 1e-9      # fixed tie-break
-    if linked_first:                                             # chosen on validation for every baseline
+    if linked_first:                                             # chosen on validation for every baseline except EASE
         s = (s - s.min(1, keepdims=True)) / (np.ptp(s, 1)[:, None] + 1e-12) + 10 * own[rows]
     if only_clickable:
         s[~clickable[rows]] = -1e9

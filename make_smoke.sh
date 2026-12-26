@@ -11,6 +11,7 @@ run() { echo; echo "=== $*"; $PY -W ignore "$@" 2>&1 | grep -v " mlflow\.\| alem
 cp data/submission.csv /tmp/submission_keep.$$
 for f in [1-6]_run_id_*/*.py; do run "$f"; done      # the scripts submitted on 23 December
 cp /tmp/submission_keep.$$ data/submission.csv; rm /tmp/submission_keep.$$
+run 8_main_model/8a_tuning.py knn
 run 8_main_model/8a_tuning.py mf
 run 8_main_model/8a_tuning.py towers
 run 8_main_model/8a_tuning.py trees

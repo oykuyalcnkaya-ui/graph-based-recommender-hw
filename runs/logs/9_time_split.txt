@@ -1,16 +1,15 @@
-2026/12/26 12:16:28 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /tmp/env/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
-605 artworks have clicks in both periods; 94.2% of the later pairs were already clicked before
+627 artworks have clicks in both periods; 94.3% of the later pairs were already clicked before
         split                method  recall  ndcg   mrr  ci_low  ci_high  artworks    run
-same artworks Repeat earlier clicks   0.952 0.971 0.986   0.961    0.980       605 04c3ae
-same artworks               RP3beta   0.873 0.871 0.941   0.855    0.887       605 43a42b
-same artworks                  EASE   0.835 0.851 0.950   0.833    0.869       605 407e89
- new artworks           MostPopular   0.768 0.559 0.576   0.528    0.590       309 38c92f
- new artworks         RecentPopular   0.768 0.559 0.576   0.528    0.590       309 d828ae
- new artworks               ItemKNN   0.745 0.534 0.548   0.499    0.568       309 35621e
- new artworks                  EASE   0.737 0.601 0.669   0.566    0.636       309 591455
- new artworks               RP3beta   0.817 0.702 0.749   0.669    0.734       309 99b8d1
- new artworks              LightGCN   0.738 0.495 0.505   0.466    0.525       309 1f5ef3
- new artworks         Project model   0.842 0.852 0.946   0.826    0.875       309 fe9d8b
- new artworks                  Main   0.870 0.876 0.951   0.853    0.896       309 6f98b1
-Main - RP3beta: +0.174 [+0.148, +0.201], p = 0.0001, run 017e42
-Main - Project: +0.024 [+0.016, +0.033], p = 0.0001, run a38119
+same artworks Repeat earlier clicks   0.952 0.972 0.986   0.962    0.980       627 d27e64
+same artworks               RP3beta   0.889 0.880 0.938   0.864    0.895       627 c09a56
+same artworks                  EASE   0.855 0.859 0.944   0.841    0.876       627 f5a912
+ new artworks           MostPopular   0.784 0.545 0.560   0.516    0.573       325 a3c27f
+ new artworks         RecentPopular   0.784 0.545 0.560   0.516    0.573       325 be5cee
+ new artworks               ItemKNN   0.810 0.648 0.708   0.618    0.677       325 1c501b
+ new artworks                  EASE   0.701 0.556 0.631   0.522    0.590       325 f9c5c3
+ new artworks               RP3beta   0.825 0.680 0.717   0.649    0.712       325 46a79a
+ new artworks              LightGCN   0.702 0.457 0.475   0.430    0.484       325 2e93e1
+ new artworks         Project model   0.870 0.861 0.933   0.839    0.882       325 aba8fd
+ new artworks                  Main   0.891 0.879 0.935   0.859    0.898       325 5563c1
+Main - RP3beta: +0.199 [+0.173, +0.227], p = 0.0001, run f7492c
+Main - Project: +0.018 [+0.012, +0.026], p = 0.0001, run 5a5d7a

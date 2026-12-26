@@ -1,0 +1,14 @@
+2026/12/26 15:31:57 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+months  linked_first   ndcg
+     9          True 0.6179
+     6          True 0.6110
+     2          True 0.6063
+     1          True 0.6019
+     3          True 0.5985
+   all          True 0.5951
+   all         False 0.1207
+     6         False 0.1173
+     9         False 0.1173
+     3         False 0.1164
+     1         False 0.1154
+     2         False 0.1142

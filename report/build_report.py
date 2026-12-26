@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -156,15 +157,21 @@ sub = pd.read_csv(HERE.parent / "submission.csv")
 cards = pd.read_csv(HERE.parent / "data" / "cards.csv", usecols=["artwork_qid", "context_qid", "context_label", "relation_type"])
 time_ = pd.read_csv(RUNS / "time_split.csv").set_index(["split", "method"])
 err = pd.read_csv(RUNS / "errors.csv").set_index(["kind", "group"]).value
+err_n = pd.read_csv(RUNS / "errors.csv").set_index(["kind", "group"]).n
 groups = pd.read_csv(RUNS / "graph_groups.csv").set_index("group")
 flag = pd.read_csv(RUNS / "without_spikes.csv").set_index("model")
-mf, towers, trees = (pd.read_csv(RUNS / f"tuning_{p}.csv") for p in ("mf", "towers", "trees"))
+tuned = {p: pd.read_csv(RUNS / f"tuning_{p}.csv").iloc[0] for p in ("mf", "walk", "knn", "ease", "popular", "lightgcn")}      # best setting first
+all_months = pd.read_csv(RUNS / "tuning_popular.csv").query("months == 'all'").ndcg.max()
 g, seeds = M("graph_stats"), [M(f"main_seed_{s}") for s in (2026, 2027, 2028)]
 mean = lambda k: sum(s[k] for s in seeds) / 3
-main, project, walk = res.loc["Main"], res.loc["Project model, 23 December"], res.loc["RP3beta"]
-vs_walk, vs_project = tests.loc["RP3beta"], tests.loc["Project model, 23 December"]
+main, project, walk = res.loc["Main"], res.loc["Project model"], res.loc["RP3beta"]
+vs_walk, vs_project = tests.loc["RP3beta"], tests.loc["Project model"]
 ci = lambda r: f"[{sign(r.ci_low)}, {sign(r.ci_high)}]"
 new = time_.loc["new artworks"]
+labels = np.load(HERE.parent / "data" / "reader_click_labels.npz")
+n_test, n_tuning, n_clicks = len(labels["test"]), len(labels["tuning"]), labels["clicks_v"].sum()
+n_valid = n_tuning // 5
+n_click_test = int(err_n["label", "reader clicks"])
 seed_runs = ", ".join(J[f"main_seed_{s}"]["run"] for s in (2026, 2027, 2028))
 
 # ================================================================= text
@@ -187,16 +194,16 @@ bullets([f"The new model reaches NDCG@10 = {f3(main.ndcg)}. Our own model reache
          "Missing links in our graph are still the biggest source of errors."])
 
 heading("2. Data")
-para("We used the last version of our project data, with 1,112 artworks and 1,526 cards. There are 13,686 links between them, which come from Wikidata [1]. Each card has a short text from Wikipedia.")
+para(f"We used the last version of our project data, with 1,112 artworks and {g['cards']:,.0f} cards. There are {g['edges']:,.0f} links between them, which come from Wikidata [1]. Each card has a short text from Wikipedia.")
 para("**Clicks.** Our app does not have enough real users yet, so we used the Wikipedia clickstream [2]. It is a public file that counts how often readers go from one "
-     "article to another. We counted 1.8 million clicks from the article of an artwork to the article of one of our cards, from December 2025 to November 2026.")
+     f"article to another. We counted {n_clicks / 1e6:.1f} million clicks from the article of an artwork to the article of one of our cards, from December 2025 to November 2026.")
 para("**Who are the users?** The readers are anonymous, so we cannot see what one person clicked. We only know the total for each artwork. So we make one list per artwork, not per person, and our "
      "scores show whether the cards fit the artwork. They do not show whether the cards fit a certain visitor.")
 para("**What counts as relevant?** A card is relevant if readers clicked on it, and more clicks mean more relevant. We use log2(1 + clicks), so that very popular cards do not count too much. "
-     "Some artworks have no clicks in the file. For these we used the order of the links in the Wikipedia article. In the test, 358 artworks have clicks and 176 use link order.")
+     f"Some artworks have no clicks in the file. For these we used the order of the links in the Wikipedia article. In the test, {n_click_test} artworks have clicks and {n_test - n_click_test} use link order.")
 
 heading("3. How we tested")
-para("We put 534 artworks aside for the test. We trained on 421 others and used 105 to choose settings. After choosing the settings, we trained again on all 526.")
+para(f"We put {n_test} artworks aside for the test. We trained on {n_tuning - n_valid} others and used {n_valid} to choose settings. After choosing the settings, we trained again on all {n_tuning}.")
 para(f"**Why we did not split only by time.** We tried it, and it was too easy. {M('time_repetition')['share_already_clicked']:.0%} of the artwork–card pairs clicked in the last three months had already been clicked before {R('time_repetition')}. "
      f"Just repeating the old clicks gives {f3(time_.loc[('same artworks', 'Repeat earlier clicks')].ndcg)} (run {time_.loc[('same artworks', 'Repeat earlier clicks')].run}). So we test on artworks that the models have not seen clicks for.")
 para("**Leakage.** The clicks of the test artworks are never used in training. We also compute popularity and card-type weights without them.")
@@ -206,24 +213,26 @@ bullets(["**Recall:** how many of the relevant cards are in the list.", "**NDCG:
 para("We also give 95% confidence intervals (bootstrap). To compare two models we use a paired test on the same artworks (sign-flip test). When we test several things together, we correct the p-values with the Holm method.")
 
 heading("4. Baselines")
-full = pd.read_csv(HERE.parent / "data" / "tuning_full.csv").groupby("model").val.max()
-best = mf.iloc[0]
 para("Baselines are simple or well-known methods that a new model should beat. We tuned each one on the 105 validation artworks (Table 1).")
 bullets(["**MostPopular / RecentPopular:** the same popular cards for every artwork.", "**ItemKNN** [3]**:** cards that appear with similar artworks.", "**EASE** [4]**:** a linear model that learns which cards go together.",
          "**Matrix factorization** [5]**:** gives each artwork and card a vector.", "**RP3β** [6]**:** a random walk between artworks and cards, with less weight on popular cards.",
          "**LightGCN** [7]**:** a graph neural network."])
-caption(f"**Table 1.** Chosen settings and validation NDCG@10. Click weight = how much a click counts compared with a link. Runs: 8c0716 in mlflow_final.db, matrix factorization {J['tuning_mf']['run']}.", True)
+runs_of = lambda *names: ", ".join(J[f"tuning_{n}"]["run"] for n in names)
+caption(f"**Table 1.** Chosen settings and validation NDCG@10. Click weight = how much a click counts compared with a link. Runs, from top to bottom: {runs_of('popular', 'knn', 'ease', 'mf', 'lightgcn', 'walk')}.", True)
+T = tuned
 table(["Method", "Chosen settings", "NDCG"], [
-    ["MostPopular", "all months", f3(full["MostPopular"])], ["RecentPopular", "last 9 months", f3(full["RecentPopular"])],
-    ["ItemKNN", "click weight 30, 20 neighbours", f3(full["ItemKNN"])], ["EASE", "click weight 2, λ = 0.3", f3(full["EASE"])],
-    ["Matrix fact.", f"click weight {best.weight:.0f}, {best.dim:.0f} factors", f3(best.ndcg)],
-    ["LightGCN", "click weight 10, 2 layers", f3(full["LightGCN"])], ["RP3β", "click weight 10, α = 1.5, β = 0.6", f3(full["RP3beta"])]], [2.3, 4.9, 1.2])
-para(f"**A mistake we fixed.** In the one-pager, matrix factorization scored only {f3(res.loc['MF, 23 December'].ndcg)} (run {res.loc['MF, 23 December'].run}). We had treated one click and thousands of clicks the same way. "
-     f"Now more clicks give a higher target, and it scores {f3(res.loc['MF, graded targets'].ndcg)} (run {res.loc['MF, graded targets'].run}).")
+    ["MostPopular", "all months", f3(all_months)], ["RecentPopular", f"last {T['popular'].months} months", f3(T["popular"].ndcg)],
+    ["ItemKNN", f"click weight {T['knn'].weight:,.0f}, {T['knn'].k:.0f} neighbours", f3(T["knn"].ndcg)], ["EASE", f"click weight {T['ease'].weight:.0f}, λ = {T['ease'].lam:g}", f3(T["ease"].ndcg)],
+    ["Matrix fact.", f"click weight {T['mf'].weight:.0f}, {T['mf'].dim:.0f} factors", f3(T["mf"].ndcg)],
+    ["LightGCN", f"click weight {T['lightgcn'].weight:.0f}, {T['lightgcn'].layers:.0f} layers", f3(T["lightgcn"].ndcg)],
+    ["RP3β", f"click weight {T['walk'].weight:.0f}, α = {T['walk'].alpha:g}, β = {T['walk'].beta:g}", f3(T["walk"].ndcg)]], [2.3, 4.9, 1.2])
+bad, good = res.loc["MF, clicks as yes or no"], res.loc["MF, graded targets"]
+para(f"**A mistake we fixed.** In the one-pager, matrix factorization scored only 0.403. We had treated one click and thousands of clicks the same way, which gives {f3(bad.ndcg)} on our current data (run {bad.run}). "
+     f"Now more clicks give a higher target, and it scores {f3(good.ndcg)} (run {good.run}).")
 
 heading("5. The models")
 heading("Our own model", 2)
-para("This is the model in our app and in the one-pager. It takes only the cards linked to the artwork, about 12, and gives each one a score from text similarity (60%) and closeness in the graph (40%). "
+para("This is the model in our app and in the one-pager. It takes only the cards linked to the artwork, about 13, and gives each one a score from text similarity (60%) and closeness in the graph (40%). "
      "Cards linked to very many artworks, like oil paint, get a lower score. Card types that readers click more often get a higher one. It also avoids showing many cards of the same type. "
      "If there are fewer than ten cards, RP3β fills the list.")
 heading("The new model", 2)
@@ -237,8 +246,9 @@ para(f"**Cost.** The network has about {seeds[0]['parameters'] / 1000:.0f},000 p
 
 heading("6. Results")
 names = [("MostPopular", "MostPopular"), ("RecentPopular", "RecentPopular"), ("ItemKNN", "ItemKNN"), ("EASE", "EASE"), ("MF, graded targets", "Matrix fact."),
-         ("LightGCN", "LightGCN"), ("RP3beta", "RP3β"), ("Project model, 23 December", "Our own model"), ("Main", "New model")]
-caption("**Table 2.** Test results on 534 artworks. LightGCN and the new model are averages of three random seeds.", True)
+         ("LightGCN", "LightGCN"), ("RP3beta", "RP3β"), ("Project model", "Our own model"), ("Main", "New model")]
+names.sort(key=lambda n: res.loc[n[0]].ndcg)
+caption(f"**Table 2.** Test results on {n_test} artworks. LightGCN and the new model are averages of three random seeds.", True)
 table(["Method", "Recall", "NDCG", "MRR", "Cov.", "Div.", "Run"],
       [[label, f3(r.recall), f3(r.ndcg), f3(r.mrr), f3(r.coverage), f"{r.diversity:.2f}", r.run] for k, label in names for r in [res.loc[k]]],
       [2.4, 1.05, 1.05, 1.0, 0.95, 0.8, 1.2], bold=[8])
@@ -250,26 +260,26 @@ q = new.loc
 para(f"**Check with later months.** We also trained on the first nine months and tested new artworks on the last three. The order stayed the same: new model {f3(q['Main'].ndcg)} (run {q['Main'].run}), "
      f"our own model {f3(q['Project model'].ndcg)} (run {q['Project model'].run}), RP3β {f3(q['RP3beta'].ndcg)} (run {q['RP3beta'].run}).")
 heading("Our three hypotheses", 2)
-para("We wrote these down before we ran the final test. We did not register them with the instructor. For each one we removed a part and measured how much NDCG@10 dropped.")
+para("We wrote these down before the first test. We did not register them with the instructor. For each one we removed a part and measured how much NDCG@10 dropped.")
 h = lambda k: tests.loc[k]
 caption("**Table 3.** What each part adds to NDCG@10.", True)
 table(["Hypothesis", "Adds", "p", "Run"], [[t, sign(h(k).difference), P(h(k).p_holm), h(k).run] for k, t in
       (("H1", "H1: card texts help stage 1"), ("H2", "H2: stage 2 improves the order"), ("H3", "H3: stage 1 score helps stage 2"))], [4.9, 1.1, 1.2, 1.2])
-para(f"All three are supported, but only H2 is a big effect. Without stage 2 the score is only {f3(res.loc['H2'].ndcg)}. H1 and H3 are very small, and their p-values are close to the 0.05 limit. "
+para(f"All three are supported, but only H2 is a big effect. Without stage 2 the score is only {f3(res.loc['H2'].ndcg)}. H1 and H3 are real but very small. "
      "So stage 1 is useful for finding cards, and stage 2 does the real ranking.")
 
 heading("7. Graph experiments")
-para(f"**What the graph looks like** {R('graph_stats')}. Artworks and cards are the points, and links connect them. An artwork has about 12 cards. Half of the cards belong to only one artwork, but oil paint is linked to {g['card_degree_max']:,.0f}. "
+para(f"**What the graph looks like** {R('graph_stats')}. Artworks and cards are the points, and links connect them. An artwork has about 13 cards. Half of the cards belong to only one artwork, but oil paint is linked to {g['card_degree_max']:,.0f}. "
      f"The graph has {g['components']:.0f} separate parts, and almost everything is in the biggest one. We found {g['communities']:.0f} communities, which are groups with many links inside. "
      f"The most connected core has {g['nodes_in_max_core']:.0f} points, each with at least {g['max_core']:.0f} links to the others.")
 figure("fig3_graph", f"**Figure 3.** NDCG@10 of LightGCN with more layers {R('graph_depth')}, and of four models for artworks with few or many cards {R('graph_groups')}. The two vertical axes are different.",
        "Two line charts: LightGCN score by number of layers, and scores of four models by number of linked cards.")
 d = M("graph_depth")
 small, large = groups.iloc[0], groups.iloc[2]
-para(f"**When do more layers hurt?** LightGCN is best with 3 layers ({f3(d['layers_3'])}) and gets worse from 4 layers ({f3(d['layers_4'])}). We think that with many layers all artworks start to look the same, because they share cards like oil paint. This is called over-smoothing.")
-para(f"**Which artworks gain?** The random walk helps most when an artwork has few cards. With 4–10 cards it is {small.RP3beta - small.ItemKNN:.3f} better than ItemKNN, and with 15–25 cards only {large.RP3beta - large.ItemKNN:.3f}. LightGCN is the opposite and needs many links.")
+para(f"**When do more layers hurt?** LightGCN is best with 3 layers ({f3(d['layers_3'])}), about the same with 4 ({f3(d['layers_4'])}) and worse with 6 ({f3(d['layers_6'])}). We think that with many layers all artworks start to look the same, because they share cards like oil paint. This is called over-smoothing.")
+para(f"**Which artworks gain?** LightGCN needs many links: it scores {f3(small.LightGCN)} for artworks with 4–10 cards and {f3(large.LightGCN)} for artworks with 15–25. For RP3β we see no clear gain over ItemKNN in any group: all three confidence intervals include zero.")
 fr, fl, sp = flag.loc["RP3beta"], flag.loc["LightGCN"], M("click_spikes")
-para(f"**Without the strange artworks.** {sp['artworks']:.0f} artworks have a sudden jump in clicks (Section 8). We left them out of the training and tested on the other {M('spikes_RP3beta')['tested']:.0f} test artworks. RP3β goes from {f3(fr.all_artworks)} to {f3(fr.without_spikes)} "
+para(f"**Without the strange artworks.** {sp['artworks']:.0f} artworks have a sudden jump in clicks (Section 8). We left them out of the training and tested on the other {M('spikes_RP3beta')['tested']:.0f} test artworks. RP3β stays at {f3(fr.without_spikes)} "
      f"(p = {fr.p:.2f}, run {fr.run}) and LightGCN from {f3(fl.all_artworks)} to {f3(fl.without_spikes)} (p = {fl.p:.2f}, run {fl.run}). These changes are too small to count as real.")
 
 heading("8. Checking our data")
@@ -282,14 +292,16 @@ bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We cal
          "**What we did:** we kept them, because we have no proof that these clicks are wrong."])
 
 heading("9. Where the model still fails")
+N = lambda kind, group: f"{err_n[kind, group]:,}"
 caption(f"**Table 4.** Errors of the new model {R('errors')}.", True)
 table(["Group", "Count", "Result"], [
-    ["Artworks, all relevant cards linked", "311", f"NDCG {f3(err['missing links', 'all relevant cards linked'])}"],
-    ["Artworks, a relevant card not linked", "223", f"NDCG {f3(err['missing links', 'some relevant card not linked'])}"],
-    ["Relevant cards, linked", "924", f"{err['link', 'linked']:.0%} found"], ["Relevant cards, not linked", "549", f"{err['link', 'not linked']:.0%} found"],
-    ["Relevant artist cards", "669", f"{err['type', 'Artist']:.0%} found"], ["Relevant influence cards", "232", f"{err['type', 'CulturalInfluence']:.0%} found"]], [5.0, 1.2, 2.2])
+    ["Artworks, all relevant cards linked", N("missing links", "all relevant cards linked"), f"NDCG {f3(err['missing links', 'all relevant cards linked'])}"],
+    ["Artworks, a relevant card not linked", N("missing links", "some relevant card not linked"), f"NDCG {f3(err['missing links', 'some relevant card not linked'])}"],
+    ["Relevant cards, linked", N("link", "linked"), f"{err['link', 'linked']:.0%} found"], ["Relevant cards, not linked", N("link", "not linked"), f"{err['link', 'not linked']:.0%} found"],
+    ["Relevant artist cards", N("type", "Artist"), f"{err['type', 'Artist']:.0%} found"], ["Relevant influence cards", N("type", "CulturalInfluence"), f"{err['type', 'CulturalInfluence']:.0%} found"]], [5.0, 1.2, 2.2])
 para(f"The main problem is missing links. If a relevant card is linked to the artwork, the model almost always finds it. If not, it finds only {err['link', 'not linked']:.0%}. Our own model finds {M('errors')['project_model_not_linked']:.0%}. "
-     "For example, readers of the painting Judith and Holofernes open the article about the story. That card is missing because we remove cards with the same name as the artwork.")
+     "For example, readers of La maja desnuda often open the article about Manuel Godoy, who owned the painting, but our graph does not link them. "
+     f"Still, the cards that are not linked get only {M('errors')['clicks_not_linked']:.0%} of the clicks on relevant cards.")
 
 heading("10. Submission")
 star = sub[sub.user_id == "Q45585"].sort_values("rank")
@@ -298,13 +310,14 @@ label = cards.drop_duplicates("context_qid").set_index("context_qid").context_la
 para(f"submission.csv has ten cards for each of the 1,112 artworks {R('submission')}. The user_id column holds the artwork ID, because we have no individual users. "
      "With explain.py we can show why a card was chosen. For The Starry Night the first three cards are "
      f"{', '.join(label[x] for x in star.item_id[:2])} and {label[star.item_id.iloc[2]]}. Two of the ten, {' and '.join(label[x] for x in star.item_id if x not in own)}, are not linked in our graph; stage 1 found them.")
-para("We did not get a business rule. In the one-pager we tried our own: at most two cards of one type. It cost only 0.001 NDCG (run be6aa7, mlflow_final.db). The new submission does not use it.")
+rule = res.loc["Project model, two per type"]
+para(f"We did not get a business rule. In the one-pager we tried our own: at most two cards of one type. With this rule, the NDCG of our own model stays at {f3(rule.ndcg)} (run {rule.run}) and the lists get more varied. The new submission does not use it.")
 
 heading("11. Limits and next steps")
 bullets(["We have no individual users, so we cannot test personal taste here. We test that in our app.", "Readers click links at the top of an article more often. So clicks also depend on the page, not only on interest.",
-         "While we were building our own model, we compared its first and final versions on these same test artworks. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
+         "While we were building our own model, we compared its first and final versions on these same test artworks. We also corrected some subject cards after a first test of the new model, and then ran everything again. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
          "Some cards that readers click are not linked to the artwork in our graph (Section 9). Next, we would add these links, because most errors come from there."])
-para("**Run IDs.** The grey codes are run IDs in mlflow_report.db. IDs from the one-pager are in mlflow_final.db. make_smoke.sh runs the whole pipeline in a few minutes.")
+para("**Run IDs.** The grey codes are run IDs in mlflow_report.db. make_smoke.sh runs the whole pipeline in a few minutes.")
 
 heading("References")
 for i, r in enumerate([

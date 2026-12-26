@@ -1,0 +1,12 @@
+{
+ "run": "531b29",
+ "metrics": {
+  "best_validation_ndcg": 0.6178748627054522,
+  "settings": 12.0
+ },
+ "params": {
+  "months": 9,
+  "linked_first": true,
+  "ndcg": 0.6178748627054522
+ }
+}

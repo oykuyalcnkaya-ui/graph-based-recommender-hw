@@ -1,7 +1,7 @@
                  setting   ndcg
-        {'max_iter': 50} 0.8727
-                  chosen 0.8725
-       {'max_iter': 200} 0.8711
-{'min_samples_leaf': 20} 0.8682
-   {'max_leaf_nodes': 7} 0.8681
-           project model 0.8529
+        {'max_iter': 50} 0.8888
+                  chosen 0.8864
+{'min_samples_leaf': 20} 0.8855
+       {'max_iter': 200} 0.8852
+   {'max_leaf_nodes': 7} 0.8836
+           project model 0.8700

@@ -1,0 +1,14 @@
+{
+ "run": "5357d0",
+ "metrics": {
+  "best_validation_ndcg": 0.7224638001267961,
+  "settings": 288.0
+ },
+ "params": {
+  "weight": 3000,
+  "k": 10,
+  "shrink": 3000,
+  "linked_first": true,
+  "ndcg": 0.7224638001267961
+ }
+}

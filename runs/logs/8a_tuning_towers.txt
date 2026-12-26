@@ -1,9 +1,8 @@
-2026/12/26 12:16:28 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /tmp/env/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
              setting   ndcg  recall_200
-     {'epochs': 300} 0.6631      0.9329
-{'link_weight': 3.0} 0.6416      0.9360
-        {'l2': 0.05} 0.6380      0.9340
-{'link_weight': 0.3} 0.6375      0.9340
-         {'dim': 32} 0.6374      0.9423
-              chosen 0.6372      0.9334
-    {'dropout': 0.5} 0.5992      0.9295
+     {'epochs': 300} 0.6463      0.9522
+              chosen 0.6345      0.9517
+{'link_weight': 3.0} 0.6218      0.9583
+        {'l2': 0.05} 0.6199      0.9538
+         {'dim': 32} 0.5934      0.9451
+{'link_weight': 0.3} 0.5830      0.9463
+    {'dropout': 0.5} 0.5774      0.9457

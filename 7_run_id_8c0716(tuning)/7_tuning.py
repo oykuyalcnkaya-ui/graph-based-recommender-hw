@@ -29,7 +29,7 @@ for power in (0, 0.25, 0.5, 1, 2, 4):
     m = evaluate(top10(final_scores(dict(v2.FINAL_V2, type_pow=power)) + fill, VALID), VALID)
     print(f"  {power:<4} validation NDCG@10 = {m.ndcg.mean():.3f}")
 
-GRIDS = {     # part of the grid around each chosen setting; the full search is in data/tuning_full.csv
+GRIDS = {     # part of the grid around each chosen setting; the full search is in runs/tuning_walk.csv, tuning_knn.csv, …
     "RecentPopular": (fit_popular, dict(months=[1, 2, 3, 6, 9])),
     "ItemKNN": (fit_itemknn, dict(weight=[10, 30], k=[10, 20, 40], shrink=[30, 100])),
     "EASE": (fit_ease, dict(weight=[2, 3, 5], lam=[0.1, 0.3, 1, 3])),

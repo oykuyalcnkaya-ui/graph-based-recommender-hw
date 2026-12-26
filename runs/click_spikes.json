@@ -1,11 +1,11 @@
 {
- "run": "abc12b",
+ "run": "45e106",
  "metrics": {
-  "artworks": 30.0,
+  "artworks": 31.0,
   "in_test": 14.0,
-  "share_of_clicks": 0.08312548696994781,
-  "ndcg_real_clicks": 0.8023741161409507,
-  "ndcg_usual_month": 0.8130493460725562,
+  "share_of_clicks": 0.07942352443933487,
+  "ndcg_real_clicks": 0.8382942905142095,
+  "ndcg_usual_month": 0.8566572471687348,
   "compared": 13.0
  },
  "params": {

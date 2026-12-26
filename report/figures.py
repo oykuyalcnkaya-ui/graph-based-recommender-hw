@@ -38,7 +38,7 @@ def pipeline():
     arrow = lambda a, b: ax.annotate("", b, a, arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.9, shrinkA=0, shrinkB=0))
     box(1, 66, 47, 20, "Artwork side", "the cards linked to it\nand their texts", LIGHT, ACCENT)
     box(52, 66, 47, 20, "Card side", "the card, its text and type,\nhow many artworks it has", LIGHT, ACCENT)
-    box(13, 45, 74, 14, "Stage 1: find 200 cards", "two-tower network, picks from 1,526", LIGHT, ACCENT)
+    box(13, 45, 74, 14, "Stage 1: find 200 cards", "two-tower network, picks from 1,678", LIGHT, ACCENT)
     box(6, 19, 88, 19, "Stage 2: rank them", "decision trees use the network score, our own model,\ntext, graph, card type and popularity", LIGHT, ACCENT)
     box(26, 1, 48, 11.5, "Best ten cards", "")
     ax.text(50, 4, "highest predicted clicks first", ha="center", fontsize=7.8)
@@ -51,15 +51,16 @@ def pipeline():
 
 def results():
     t = pd.read_csv(RUNS / "results.csv").set_index("method")
-    names = {"Main": "New model", "Project model, 23 December": "Our own model", "RP3beta": "RP3β", "EASE": "EASE", "ItemKNN": "ItemKNN",
+    names = {"Main": "New model", "Project model": "Our own model", "RP3beta": "RP3β", "EASE": "EASE", "ItemKNN": "ItemKNN",
              "MF, graded targets": "Matrix factorization", "RecentPopular": "RecentPopular", "MostPopular": "MostPopular", "LightGCN": "LightGCN"}
     fig, ax = plt.subplots(figsize=(W, 2.35), layout="constrained")
+    names = dict(sorted(names.items(), key=lambda n: -t.ndcg[n[0]]))
     for i, (k, label) in enumerate(names.items()):
         r, c = t.loc[k], ACCENT if k == "Main" else GREY
         ax.plot([r.ci_low, r.ci_high], [-i, -i], color=c, lw=2)
         ax.plot(r.ndcg, -i, "o", color=c, ms=5)
         ax.text(r.ci_high + 0.012, -i, f"{r.ndcg:.3f}", va="center", fontsize=8, color=INK)
-    ax.set(yticks=[-i for i in range(len(names))], yticklabels=list(names.values()), xlabel="NDCG@10", xlim=(0.5, 0.96))
+    ax.set(yticks=[-i for i in range(len(names))], yticklabels=list(names.values()), xlabel="NDCG@10", xlim=(0.48, 0.96))
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color="#e3e5e8", lw=0.6)
     ax.set_axisbelow(True)
@@ -70,9 +71,9 @@ def graph():
     d, g = pd.read_csv(RUNS / "depth.csv"), pd.read_csv(RUNS / "graph_groups.csv")
     fig, (a, b) = plt.subplots(1, 2, figsize=(W, 1.9), layout="constrained", width_ratios=[1, 1.25])
     a.plot(d.layers, d.iloc[:, 1:].mean(axis=1), "-o", color=ACCENT, ms=4, lw=1.4)
-    a.set(xlabel="layers", ylabel="NDCG@10", xticks=d.layers, ylim=(0.53, 0.57), title="Number of layers")
+    a.set(xlabel="layers", ylabel="NDCG@10", xticks=d.layers, ylim=(0.49, 0.54), title="Number of layers")
     x = range(len(g))
-    for col, label, c, dy in (("Main", "New model", ACCENT, 0), ("RP3beta", "RP3β", INK, 0.012), ("ItemKNN", "ItemKNN", GREY, -0.004), ("LightGCN", "LightGCN", "#b5651d", -0.014)):
+    for col, label, c, dy in (("Main", "New model", ACCENT, 0), ("RP3beta", "RP3β", INK, 0.012), ("ItemKNN", "ItemKNN", GREY, -0.012), ("LightGCN", "LightGCN", "#b5651d", -0.014)):
         b.plot(x, g[col], "-o", color=c, ms=3.5, lw=1.3)
         b.text(2.12, g[col].iloc[-1] + dy, label, color=c, va="center", fontsize=8)
     b.set(xticks=list(x), xticklabels=[s.replace(" cards", "") for s in g.group], xlabel="linked cards", xlim=(-0.15, 3.45), ylim=(0.45, 0.92), title="Number of linked cards")

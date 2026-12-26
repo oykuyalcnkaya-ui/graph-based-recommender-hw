@@ -1,31 +1,30 @@
-2026/12/26 12:16:28 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /tmp/env/lib/python3.12/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
-run 59cb57; value = NDCG@10 for artworks, share of relevant cards found for cards
-    part          kind                         group   n  value  ci_low  ci_high
-artworks         label                 reader clicks 358  0.879   0.863    0.894
-artworks         label            article links only 176  0.868   0.848    0.888
-artworks       readers              up to 306 clicks 179  0.928   0.906    0.948
-artworks       readers               over 306 clicks 179  0.830   0.808    0.851
-artworks missing links     all relevant cards linked 311  0.967   0.956    0.976
-artworks missing links some relevant card not linked 223  0.748   0.733    0.763
-   cards          link                        linked 924  0.956     NaN      NaN
-   cards          link                    not linked 549  0.120     NaN      NaN
-   cards          type                   ArtMovement 154  0.632     NaN      NaN
-   cards          type                        Artist 669  0.808     NaN      NaN
-   cards          type             CulturalInfluence 232  0.323     NaN      NaN
-   cards          type                         Genre  40  0.592     NaN      NaN
-   cards          type             HistoricalContext  81  0.539     NaN      NaN
-   cards          type                   MainSubject 275  0.578     NaN      NaN
-   cards          type             MaterialTechnique  22  0.455     NaN      NaN
-   cards    card links                  1-3 artworks 506  0.574     NaN      NaN
-   cards    card links                 4-20 artworks 399  0.612     NaN      NaN
-   cards    card links              over 20 artworks 568  0.729     NaN      NaN
+run 664172; value = NDCG@10 for artworks, share of relevant cards found for cards
+    part          kind                         group    n  value  ci_low  ci_high
+artworks         label                 reader clicks  377  0.879   0.864    0.894
+artworks         label            article links only  159  0.857   0.833    0.881
+artworks       readers              up to 309 clicks  189  0.914   0.892    0.934
+artworks       readers               over 309 clicks  188  0.845   0.823    0.866
+artworks missing links     all relevant cards linked  339  0.945   0.933    0.957
+artworks missing links some relevant card not linked  197  0.748   0.731    0.765
+   cards          link                        linked 1008  0.961     NaN      NaN
+   cards          link                    not linked  525  0.100     NaN      NaN
+   cards          type                   ArtMovement  153  0.649     NaN      NaN
+   cards          type                        Artist  644  0.809     NaN      NaN
+   cards          type             CulturalInfluence  220  0.308     NaN      NaN
+   cards          type                         Genre   39  0.581     NaN      NaN
+   cards          type             HistoricalContext   76  0.539     NaN      NaN
+   cards          type                   MainSubject  380  0.685     NaN      NaN
+   cards          type             MaterialTechnique   21  0.429     NaN      NaN
+   cards    card links                  1-3 artworks  573  0.627     NaN      NaN
+   cards    card links                 4-20 artworks  414  0.640     NaN      NaN
+   cards    card links              over 20 artworks  546  0.727     NaN      NaN
 
 Lowest scores:
-  Judith and Holofernes (Q3769182): 0.36, missed Judith and Holofernes
-  Adam and Eve (Q3605052): 0.38, missed 
-  Rest on the Flight into Egypt (Q19911632): 0.42, missed oil paint
-  Isabella d'Este (Q27980107): 0.44, missed Giulio Romano, Titian
+  Adam and Eve (Q3605052): 0.33, missed 
+  Rest on the Flight into Egypt (Q19911632): 0.41, missed oil paint
+  Joseph and Potiphar's Wife (Q5946505): 0.41, missed Diego Velázquez
+  Adoration of the Magi (Q1638622): 0.42, missed Filippino Lippi, Ginevra de' Benci, Biblical Magi
+  Isabella d'Este (Q27980107): 0.42, missed 
+  Homage to Delacroix (Q1626128): 0.46, missed James McNeill Whistler, Eugène Delacroix, Alphonse Legros
+  Triptych with Scenes from the Life of the Virgin (Q17036232): 0.47, missed Annunciation, Philip II of Spain, Nativity of Jesus
   Napoleon in the Wilderness (Q6965069): 0.48, missed Leonora Carrington
-  Adoration of the Magi (Q1638622): 0.49, missed Filippino Lippi, Biblical Magi, Rogier van der Weyden
-  Adoration of the Magi (Q488825): 0.49, missed Lorenzo de' Medici, Agnolo Poliziano, Piero di Cosimo de' Medici
-  Jupiter and Io (Q700834): 0.49, missed Metamorphoses, Jupiter, Venus

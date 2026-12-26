@@ -16,3 +16,7 @@ the three hypotheses, alpha 0.05.
 
 Planned comparisons outside the family: main model against the best baseline, and against the project's final model
 that we submitted on 23 December.
+
+Added later on 26 December: after the first test we corrected the main subject cards in our data (some were missing) and
+repeated the tuning, the training and the test with the same three hypotheses and the same model settings. The report gives
+the results of the repeated test. The two halves stayed the same, apart from three artworks that got a label and one that lost it.

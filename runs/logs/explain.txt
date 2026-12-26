@@ -1,0 +1,32 @@
+The Starry Night (Q45585): 15 linked cards, test artwork, its clicks were never used for training
+Score = predicted clicks compared with the artwork's most clicked card (1 = as many clicks).
+Reasons = how much the score falls if that information is replaced by a typical value.
+
+ 1. Vincent van Gogh [Artist, linked]  score 0.94
+      project model +0.41, card type +0.24, link and depth +0.21, two-tower score +0.13, graph closeness +0.06, popularity +0.02
+      readers did open this card's article
+ 2. Post-impressionism [ArtMovement, linked]  score 0.14
+      link and depth +0.09, project model +0.03, text similarity +0.03, two-tower score +0.03, card type +0.01, graph closeness -0.02, popularity -0.06
+      readers did open this card's article
+ 3. canvas [MaterialTechnique, linked]  score 0.02
+      text similarity +0.02, project model +0.01, card type -0.01, graph closeness -0.02, popularity -0.09
+      readers did open this card's article
+ 4. Expressionism [Genre, linked]  score 0.02
+      link and depth +0.01, text similarity -0.01, popularity -0.11
+      Vincent van Gogh, who made this work, belonged to this period or movement: Expressionism.
+      readers did open this card's article
+ 5. Paul Gauguin [CulturalInfluence, linked]  score 0.01
+      two-tower score +0.01
+      Vincent van Gogh, who made this work, was influenced by Paul Gauguin.
+      readers did open this card's article
+ 6. Paul Cézanne [CulturalInfluence, linked]  score 0.01
+      two-tower score +0.01
+      Vincent van Gogh, who made this work, was influenced by Paul Cézanne.
+      readers did open this card's article
+ 7. ukiyo-e [CulturalInfluence, not linked, found by the two-tower network]  score 0.01
+      two-tower score +0.01
+ 8. Japanese art [CulturalInfluence, not linked, found by the two-tower network]  score 0.01
+      two-tower score +0.01, graph closeness -0.01
+ 9. Jean-François Millet [CulturalInfluence, linked]  score 0.01
+      two-tower score +0.01
+      Vincent van Gogh, who made this work, was influenced by Jean-François Millet.

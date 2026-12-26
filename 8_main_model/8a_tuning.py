@@ -1,8 +1,9 @@
-"""8a. Tuning on validation: matrix factorization with graded targets, the two-tower network and the re-ranker.
+"""8a. Tuning on validation: the baselines, the two-tower network and the re-ranker.
 
-python 8a_tuning.py mf | towers | trees     (one part at a time, so the parts can run in parallel)
+python 8a_tuning.py walk | knn | ease | popular | lightgcn | mf | towers | trees     (one part at a time, so the parts can run in parallel)
 """
 import sys
+from itertools import product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the main folder, where common.py is
@@ -11,9 +12,22 @@ import track  # noqa: E402
 from main_model import *  # noqa: E402
 
 score = lambda S, first=False: evaluate(top10(S, VALID, first), VALID).ndcg.mean()
+GRIDS = {
+    "walk": (fit_random_walk, dict(weight=[3, 10, 30, 100], alpha=[1, 1.5, 2, 2.5], beta=[0, 0.3, 0.6, 0.9])),
+    "knn": (fit_itemknn, dict(weight=[10, 30, 100, 300, 1000, 3000], k=[5, 10, 20, 40], shrink=[30, 100, 300, 1000, 3000, 10000])),
+    "ease": (fit_ease, dict(weight=[0, 1, 2, 3, 5, 10, 30], lam=[0.1, 0.3, 1, 3, 10, 100])),
+    "popular": (fit_popular, dict(months=[None, 1, 2, 3, 6, 9])),
+    "lightgcn": (fit_lightgcn, dict(weight=[3, 10, 30, 100], layers=[1, 2, 3])),
+}
 part = sys.argv[1] if len(sys.argv) > 1 else "mf"
 rows = []
-if part == "mf":
+if part in GRIDS:
+    fit, grid = GRIDS[part]
+    tries = [dict(zip(grid, v)) for v in product(*grid.values())]
+    for g in tries[:1] if SMOKE else tries:
+        S = fit(TRAIN, **g)
+        rows += [dict({k: "all" if v is None else v for k, v in g.items()}, linked_first=f, ndcg=score(S, f)) for f in (False, True)]
+elif part == "mf":
     grid = [dict(weight=w, dim=d, reg=r) for w in (10, 30, 100) for d in (48, 96, 192) for r in (3, 10, 30)]
     for g in grid[:1] if SMOKE else grid:
         S = fit_ials(TRAIN, graded=True, **g)

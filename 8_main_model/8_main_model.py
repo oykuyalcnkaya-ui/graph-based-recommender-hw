@@ -57,18 +57,20 @@ def report():
     runs = [np.load(track.OUT / f"scores_{s}.npz") for s in SEEDS]
     seeds = lambda name: [top10(r[name], TEST) for r in runs]
     linked = lambda S: [top10(S, TEST, True)]
+    own_model = final_scores() + fill_scores()
     lists = {
         "MostPopular": linked(fit_popular(TUNING)),
         "RecentPopular": linked(fit_popular(TUNING, months=9)),
         "ItemKNN": linked(fit_itemknn(TUNING)),
-        "EASE": linked(fit_ease(TUNING)),
+        "EASE": [top10(fit_ease(TUNING), TEST)],
         "MF, graded targets": linked(fit_ials(TUNING, graded=True, **MF)),
-        "MF, 23 December": linked(fit_ials(TUNING)),
+        "MF, clicks as yes or no": linked(fit_ials(TUNING)),
         "RP3beta": linked(fit_random_walk(TUNING)),
         "LightGCN": [top10(fit_lightgcn(TUNING, seed=s), TEST, True) for s in SEEDS],
-        "Project model, 23 December": [top10(final_scores() + fill_scores(), TEST)],
+        "Project model": [top10(own_model, TEST)],
         "Main": seeds("main"),
     }
+    lists["Project model, two per type"] = [capped_top10(own_model, TEST, 2)]     # our own business rule
     lists |= {k: seeds(k) for k in runs[0].files if k.startswith(("H", "no "))}
     per, table = {}, []
     for name, runs_ in lists.items():
@@ -84,7 +86,7 @@ def report():
     pd.DataFrame(per, index=[artworks[a] for a in TEST]).to_csv(track.OUT / "ndcg_per_artwork.csv")
     print(table.round(3).to_string(index=False))
     best = max(list(per)[:8], key=lambda k: per[k].mean())
-    tests = [("main", best), ("main", "Project model, 23 December")] + [("hypothesis", h) for h in ("H1", "H2", "H3")]
+    tests = [("main", best), ("main", "Project model")] + [("hypothesis", h) for h in ("H1", "H2", "H3")]
     tests += [("feature group", k) for k in per if k.startswith("no ")]
     rows = []
     for family, other in tests:
@@ -101,7 +103,7 @@ def report():
     print("\nMain model minus the other model, NDCG@10:\n" + t.round(4).to_string(index=False))
 
 
-MF = dict(weight=100, dim=96, reg=30)      # best on validation (8a_tuning.py)
+MF = dict(weight=100, dim=192, reg=3)      # best on validation (8a_tuning.py)
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "seed":
         one_seed(int(sys.argv[2]))
