@@ -274,7 +274,7 @@ para(f"**Without the problem artworks.** In our old data, {M('without_flagged_RP
 
 heading("8. A problem in our data")
 para("We did not get a changed copy of our data from the instructor, so we could not search for planted changes. But we found a real problem ourselves.")
-bullets(["**What we saw:** some influence cards made no sense. The Starry Night (1889) had Picasso as an influence, but he was born in 1881.",
+bullets(["**What we saw:** in the old version of our data, some influence cards made no sense. The Starry Night (1889) had Picasso as an influence, but he was born in 1881. The current data no longer has this card.",
          "**Why it happened:** our old code ignored the direction of “influenced by”. It also called every artist two steps away an influence.",
          "**How we checked:** we compared all 6,475 influence cards with Wikidata. For 4,581 of them (71%), Wikidata states no such influence.",
          "**What we did:** we built the cards again with the correct direction. This removed 4,766 cards from 641 artworks. The IDs are in removed_cards.csv.",
