@@ -352,18 +352,29 @@ bullets(["We have no individual users, so we cannot test personal taste here. We
 para("**Run IDs.** The grey codes are run IDs in mlflow_report.db. make_smoke.sh runs the whole pipeline in a few minutes.")
 
 heading("References")
-for i, r in enumerate([
-        "Vrandečić, Krötzsch (2014). Wikidata: a free collaborative knowledgebase.",
-        "Wikimedia. Wikipedia clickstream. meta.wikimedia.org/wiki/Research:Wikipedia_clickstream",
-        "Deshpande, Karypis (2004). Item-based top-N recommendation algorithms.",
-        "Steck (2019). Embarrassingly shallow autoencoders for sparse data.",
-        "Hu, Koren, Volinsky (2008). Collaborative filtering for implicit feedback datasets.",
-        "Paudel et al. (2017). Updatable, accurate, diverse, and scalable recommendations for interactive applications.",
-        "He et al. (2020). LightGCN: simplifying and powering graph convolution network for recommendation.",
-        "Yi et al. (2019). Sampling-bias-corrected neural modeling for large corpus item recommendations.",
-        "Friedman (2001). Greedy function approximation: a gradient boosting machine."], 1):
-    p = para(f"[{i}] {r}", size=9, after=0)
+def link(p, address, size):
+    """Clickable web address."""
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), p.part.relate_to("https://" + address, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True))
+    r = p.add_run(address)
+    r.font.size, r.font.color.rgb = Pt(size), RGBColor(0x1F, 0x5F, 0xA8)
+    h.append(r._r)
+    p._p.append(h)
+
+
+for i, (r, address) in enumerate([
+        ("Vrandečić, Krötzsch (2014). Wikidata: a free collaborative knowledgebase. Communications of the ACM 57(10).", "doi.org/10.1145/2629489"),
+        ("Wikimedia. Research: Wikipedia clickstream.", "meta.wikimedia.org/wiki/Research:Wikipedia_clickstream"),
+        ("Deshpande, Karypis (2004). Item-based top-N recommendation algorithms. ACM Transactions on Information Systems 22(1).", "doi.org/10.1145/963770.963776"),
+        ("Steck (2019). Embarrassingly shallow autoencoders for sparse data. WWW 2019.", "doi.org/10.1145/3308558.3313710"),
+        ("Hu, Koren, Volinsky (2008). Collaborative filtering for implicit feedback datasets. ICDM 2008.", "doi.org/10.1109/ICDM.2008.22"),
+        ("Paudel et al. (2017). Updatable, accurate, diverse, and scalable recommendations for interactive applications. ACM Transactions on Interactive Intelligent Systems 7(1).", "doi.org/10.1145/2955101"),
+        ("He et al. (2020). LightGCN: simplifying and powering graph convolution network for recommendation. SIGIR 2020.", "doi.org/10.1145/3397271.3401063"),
+        ("Yi et al. (2019). Sampling-bias-corrected neural modeling for large corpus item recommendations. RecSys 2019.", "doi.org/10.1145/3298689.3346996"),
+        ("Friedman (2001). Greedy function approximation: a gradient boosting machine. Annals of Statistics 29(5).", "doi.org/10.1214/aos/1013203451")], 1):
+    p = para(f"[{i}] {r} ", size=9, after=0)
     p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Cm(0.55), Cm(-0.55)
+    link(p, address, 9)
 
 # page numbers
 p = doc.sections[0].footer.paragraphs[0]
