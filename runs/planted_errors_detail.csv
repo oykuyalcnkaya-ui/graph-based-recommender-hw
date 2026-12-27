@@ -1,0 +1,16 @@
+kind,how,size,mean
+click jump,3 times,25,0.12
+click jump,5 times,25,0.24
+click jump,10 times,25,1.0
+click jump,20 times,25,1.0
+copied artwork,copy,50,0.64
+wrong link,card with one artwork,85,0.03529411764705882
+wrong link,card with more artworks,65,0.0
+wrong type,CulturalInfluence,46,0.06521739130434782
+wrong type,MaterialTechnique,8,0.0
+wrong type,MainSubject,27,0.2222222222222222
+wrong type,Artist,10,0.0
+wrong type,ArtMovement,6,0.0
+double card,other name,50,0.26
+double card,same name,50,1.0
+wrong type,HistoricalContext,3,0.0

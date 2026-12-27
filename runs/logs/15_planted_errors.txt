@@ -1,0 +1,31 @@
+Our own data, click jump: 31 flags. Q2664039; Q16950902; Q3220204; Q2146810; Q3605563; Q1195238; Q10749451; Q18222055; Q3885854; Q1238886; Q673984; Q3937623
+Our own data, double card: 26 flags. transferred to canvas (Q105305745); realism (Q10857409); transferred on canvas (Q112259737); surrealism (Q115125070); Opening of the Fifth Seal (Q1220013); expressionism (Q1362030); Regionalism (Q15838173); Book of Judith (Q202129); gold (Q208045); George Washington (Q23); Judith (Q26454627); analytical cubism (Q3006706)
+Our own data, wrong type: 22 flags. Opening of the Fifth Seal (Q1220013); Nebuchadnezzar II (Q12591); Francis Xavier (Q163900); New Testament (Q18813); Book of Judith (Q202129); Amazonomachy (Q2330123); Sofonisba Anguissola (Q236038); Rosa Bonheur (Q241732); Alexandre Desgoffe (Q2833597); Paul Balze (Q3370554); Mary (Q345); Gospel of John (Q36766)
+Our own data, wrong link: 4 flags. paper -> 552; paper -> 780; order -> 929; paper -> 1043
+Our own data, copied artwork: 64 flags. Q45585; Q167605; Q83872; Q1464531; Q1213917; Q588695; Q890678; Q2366825; Q2344505; Q969367; Q166937; Q254923
+
+Sum of 5 rounds
+          kind  planted  found  new_false_alarms  flagged_before  share_found
+    click jump      100     59                 1              31         0.59
+   double card      100     63                 0              26         0.63
+    wrong type      100      9                 6              22         0.09
+    wrong link      150      3                 1               4         0.02
+copied artwork       50     32                 1              64         0.64
+
+          kind                     how  size  mean
+    click jump                 3 times    25  0.12
+    click jump                 5 times    25  0.24
+    click jump                10 times    25  1.00
+    click jump                20 times    25  1.00
+copied artwork                    copy    50  0.64
+    wrong link   card with one artwork    85  0.04
+    wrong link card with more artworks    65  0.00
+    wrong type       CulturalInfluence    46  0.07
+    wrong type       MaterialTechnique     8  0.00
+    wrong type             MainSubject    27  0.22
+    wrong type                  Artist    10  0.00
+    wrong type             ArtMovement     6  0.00
+   double card              other name    50  0.26
+   double card               same name    50  1.00
+    wrong type       HistoricalContext     3  0.00
+run 205489

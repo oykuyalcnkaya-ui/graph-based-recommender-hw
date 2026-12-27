@@ -1,0 +1,6 @@
+kind,planted,found,new_false_alarms,flagged_before,share_found
+click jump,100,59,1,31,0.59
+double card,100,63,0,26,0.63
+wrong type,100,9,6,22,0.09
+wrong link,150,3,1,4,0.02
+copied artwork,50,32,1,64,0.64

@@ -1,0 +1,33 @@
+{
+ "run": "205489",
+ "metrics": {
+  "click_jump_planted": 100.0,
+  "click_jump_found": 59.0,
+  "click_jump_new_false_alarms": 1.0,
+  "click_jump_flagged_before": 31.0,
+  "double_card_planted": 100.0,
+  "double_card_found": 63.0,
+  "double_card_new_false_alarms": 0.0,
+  "double_card_flagged_before": 26.0,
+  "wrong_type_planted": 100.0,
+  "wrong_type_found": 9.0,
+  "wrong_type_new_false_alarms": 6.0,
+  "wrong_type_flagged_before": 22.0,
+  "wrong_link_planted": 150.0,
+  "wrong_link_found": 3.0,
+  "wrong_link_new_false_alarms": 1.0,
+  "wrong_link_flagged_before": 4.0,
+  "copied_artwork_planted": 50.0,
+  "copied_artwork_found": 32.0,
+  "copied_artwork_new_false_alarms": 1.0,
+  "copied_artwork_flagged_before": 64.0
+ },
+ "params": {
+  "click jump": 20,
+  "double card": 20,
+  "wrong type": 20,
+  "wrong link": 30,
+  "copied artwork": 10,
+  "rounds": 5
+ }
+}
