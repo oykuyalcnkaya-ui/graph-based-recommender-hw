@@ -303,9 +303,9 @@ para("Our checks are good at big and clear errors. They found every click jump o
      "One wrong card among 14,015 links looks almost normal, so a person would have to check it.")
 para(f"In our real data, the double-card check also marks {pe.flagged_before['double card']} cards. Some are true doubles, such as two IDs for surrealism. Others only share a name, such as George Washington (the person and a painting).")
 
-heading("9. Where the model still fails")
+heading("9. Which relevant cards are not shown")
 N = lambda kind, group: f"{err_n[kind, group]:,}"
-para("Some relevant cards are not in our list of ten. We checked for which cards and artworks this happens.")
+para("Some cards that readers clicked are not in our list of ten. Part of this comes from a choice we made on purpose: we link a card to an artwork only if our sources, mainly Wikidata, support the link. Here we show which cards and artworks this affects.")
 caption(f"**Table 5.** Relevant cards that Wikidata connects to the artwork, and how many of them are in the ten cards of the new model {R('errors')}.", True)
 kinds = [("Artist", "Artist"), ("MainSubject", "Main subject"), ("HistoricalContext", "Historical context"), ("ArtMovement", "Art movement"), ("Genre", "Genre"),
          ("CulturalInfluence", "Influence"), ("MaterialTechnique", "Material and technique")]
@@ -315,7 +315,7 @@ para(f"**By card type.** The model shows almost all artists and main subjects. I
      "The last three types have few cards, so their percentages are less certain.")
 few, many = [k for k in err["readers"].index if k.startswith("up to")][0], [k for k in err["readers"].index if k.startswith("over")][0]
 para(f"**By artwork.** Artworks with many clicks are harder. Their NDCG is {f3(err['readers', many])}, and for artworks with fewer clicks it is {f3(err['readers', few])}.")
-para(f"**What we could get from Wikidata.** {N('link', 'not linked')} other relevant cards are not connected to the artwork in our Wikidata data, and the model shows only {err['link', 'not linked']:.0%} of them. This does not mean that our lists are bad: "
+para(f"**What we could get from Wikidata.** {N('link', 'not linked')} other relevant cards are not connected to the artwork in our Wikidata data, and the model shows only {err['link', 'not linked']:.0%} of them. This follows from our choice: we prefer links with a source to guessed links. It costs little, because "
      f"these cards get only {e['clicks_not_linked']:.0%} of the clicks on relevant cards.")
 
 heading("10. Our two-card rule")
