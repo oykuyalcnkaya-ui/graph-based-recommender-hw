@@ -181,15 +181,15 @@ sec.left_margin = sec.right_margin = Cm(1.75)
 sec.top_margin, sec.bottom_margin = Cm(1.8), Cm(1.8)
 doc.add_paragraph("Recommending context cards for artworks", "Title").alignment = WD_ALIGN_PARAGRAPH.LEFT
 para("Homework report, VBA343E Recommender Systems", after=0)
-para("Group members: [names]      Date: 26 December 2026 (draft)", after=8)
+para("Group members: [names]      Date: 27 December 2026 (draft)", after=8)
 columns(sec, 1)
 columns(doc.add_section(WD_SECTION.CONTINUOUS), 2)
 
 heading("1. What we did")
 para("In our project, a visitor looks at an artwork and we show cards that help them understand it: the artist, the movement, the subject, the materials and so on. "
-     "In this homework we built a second model for the same task and compared it with our own model and with standard baselines.")
+     "In this homework we built a second model for the same task and compared it with our project model (the final model in our app) and with standard baselines.")
 para("Our main results:")
-bullets([f"The new model reaches NDCG@10 = {f3(main.ndcg)}. Our own model reaches {f3(project.ndcg)} and the best baseline {f3(walk.ndcg)}.",
+bullets([f"The new model reaches NDCG@10 = {f3(main.ndcg)}. Our project model reaches {f3(project.ndcg)} and the best baseline {f3(walk.ndcg)}.",
          "The new model is better mainly because it can also find relevant cards that are missing from our graph.",
          f"When Wikidata connects a relevant card to the artwork, the new model shows it {err['link', 'linked']:.0%} of the time."])
 
@@ -231,34 +231,35 @@ para(f"**A mistake we fixed.** In the one-pager, matrix factorization scored onl
      f"Now more clicks give a higher target, and it scores {f3(good.ndcg)} (run {good.run}).")
 
 heading("5. The models")
-heading("Our own model", 2)
-para("This is the model in our app and in the one-pager. It takes only the cards linked to the artwork, about 13, and gives each one a score from text similarity (60%) and closeness in the graph (40%). "
+heading("Our project model", 2)
+para("This is the final model of our project, the one in our app. It takes only the cards linked to the artwork, about 13, and gives each one a score from text similarity (60%) and closeness in the graph (40%). "
      "Cards linked to very many artworks, like oil paint, get a lower score. Card types that readers click more often get a higher one. It also avoids showing many cards of the same type. "
      "If there are fewer than ten cards, RP3β fills the list.")
+para("**Why its score is lower here.** Our project report gives 0.919 for the same model. That test uses NDCG@5 and ranks only the cards linked to the artwork. Here a model must choose from all 1,678 cards, and relevant cards that are not linked count as missed. This test is harder, so the two numbers cannot be compared.")
 heading("The new model", 2)
 figure("fig1_pipeline", "**Figure 1.** The two stages of the new model.", "Diagram: artwork side and card side go into stage 1, which finds 200 cards; stage 2 ranks them and keeps ten.")
 para(f"**Stage 1** is a two-tower network [8]. One part turns the artwork into a list of 64 numbers and the other part does the same for a card. If the two lists match well, the card gets a high score. "
      f"We keep the best 200 cards. These contain {mean('recall_200'):.0%} of the relevant cards.")
 para("**Stage 2** uses 100 small decision trees that are trained one after another (gradient boosting [9]). They predict how many clicks a card gets compared with the most clicked card of that artwork. "
-     "They use the score from stage 1, the score of our own model, text, graph, card type and popularity.")
+     "They use the score from stage 1, the score of our project model, text, graph, card type and popularity.")
 para(f"**Why two stages?** Stage 1 is fast and makes sure we do not miss good cards. Stage 2 looks at only 200 cards, so it can use more information.")
 para(f"**Cost.** The network has about {seeds[0]['parameters'] / 1000:.0f},000 parameters. Training takes about {mean('train_seconds'):.0f} seconds on one CPU core, and ranking takes less than 1 ms per artwork (runs {seed_runs}).")
 
 heading("6. Results")
 names = [("MostPopular", "MostPopular"), ("RecentPopular", "RecentPopular"), ("ItemKNN", "ItemKNN"), ("EASE", "EASE"), ("MF, graded targets", "Matrix fact."),
-         ("LightGCN", "LightGCN"), ("RP3beta", "RP3β"), ("Project model", "Our own model"), ("Main", "New model")]
+         ("LightGCN", "LightGCN"), ("RP3beta", "RP3β"), ("Project model", "Project model"), ("Main", "New model")]
 names.sort(key=lambda n: res.loc[n[0]].ndcg)
 caption(f"**Table 2.** Test results on {n_test} artworks. LightGCN and the new model are averages of three random seeds.", True)
 table(["Method", "Recall", "NDCG", "MRR", "Cov.", "Div.", "Run"],
       [[label, f3(r.recall), f3(r.ndcg), f3(r.mrr), f3(r.coverage), f"{r.diversity:.2f}", r.run] for k, label in names for r in [res.loc[k]]],
       [2.4, 1.05, 1.05, 1.0, 0.95, 0.8, 1.2], bold=[8])
 figure("fig2_results", "**Figure 2.** NDCG@10 with 95% confidence intervals. Run IDs are in Table 2.", "Dot plot of NDCG at 10 with intervals; the new model is highest.")
-para(f"The new model is {vs_walk.difference:.3f} better than RP3β, the best baseline {ci(vs_walk).replace('+', '')} (run {vs_walk.run}). It is {vs_project.difference:.3f} better than our own model {ci(vs_project).replace('+', '')} (run {vs_project.run}). "
+para(f"The new model is {vs_walk.difference:.3f} better than RP3β, the best baseline {ci(vs_walk).replace('+', '')} (run {vs_walk.run}). It is {vs_project.difference:.3f} better than our project model {ci(vs_project).replace('+', '')} (run {vs_project.run}). "
      "Both differences are significant (p < 0.001), but the second one is small.")
-para(f"Our own model still has an advantage: its lists are more varied ({project.diversity:.2f} against {main.diversity:.2f}), because the new model has no rule for variety. In Section 10 we add one.")
+para(f"Our project model still has an advantage: its lists are more varied ({project.diversity:.2f} against {main.diversity:.2f}), because the new model has no rule for variety. In Section 10 we add one.")
 q = new.loc
 para(f"**Check with later months.** We also trained on the first nine months and tested new artworks on the last three. The order stayed the same: new model {f3(q['Main'].ndcg)} (run {q['Main'].run}), "
-     f"our own model {f3(q['Project model'].ndcg)} (run {q['Project model'].run}), RP3β {f3(q['RP3beta'].ndcg)} (run {q['RP3beta'].run}).")
+     f"our project model {f3(q['Project model'].ndcg)} (run {q['Project model'].run}), RP3β {f3(q['RP3beta'].ndcg)} (run {q['RP3beta'].run}).")
 heading("Our three hypotheses", 2)
 para("We wrote these down before the first test. We did not register them with the instructor. For each one we removed a part and measured how much NDCG@10 dropped.")
 h = lambda k: tests.loc[k]
@@ -331,7 +332,7 @@ para(f"**How we chose the number two.** We tried eight limits, from two to nine 
 figure("fig4_rule", f"**Figure 4.** The new model with eight limits and without a limit (white points). Left: NDCG@10. Right: how many of the seven card types are in a list. Runs from {v2.run} to {t0.run} are in runs/card_rule.csv.",
        "Two line charts by limit per type: accuracy falls slightly at a limit of two, variety rises.")
 para(f"**What we lose and gain on the test artworks.** NDCG goes from {f3(t0.ndcg)} (run {t0.run}) to {f3(t2.ndcg)} (run {t2.run}). This loss is small but real (p < 0.001). A list now shows {t2.types:.1f} card types instead of {t0.types:.1f}, "
-     f"and the diversity goes from {t0.diversity:.2f} to {t2.diversity:.2f}. Without the rule, only {t0.obey_2:.0%} of the lists follow it. Our own model has {f3(own_rule.ndcg)} with the same rule (run {own_rule.run}).")
+     f"and the diversity goes from {t0.diversity:.2f} to {t2.diversity:.2f}. Without the rule, only {t0.obey_2:.0%} of the lists follow it. Our project model has {f3(own_rule.ndcg)} with the same rule (run {own_rule.run}).")
 
 heading("11. Submission")
 sb = J["submission"]
@@ -346,7 +347,7 @@ para(f"With explain.py we can show why a card was chosen. For The Starry Night t
 
 heading("12. Limits and next steps")
 bullets(["We have no individual users, so we cannot test personal taste here. We test that in our app.", "Readers click links at the top of an article more often. So clicks also depend on the page, not only on interest.",
-         "While we were building our own model, we compared its first and final versions on these same test artworks. We also corrected some subject cards after a first test of the new model, and then ran everything again. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
+         "While we were building our project model, we compared its first and final versions on these same test artworks. We also corrected some subject cards after a first test of the new model, and then ran everything again. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
          "Our cards depend on what Wikidata lists (Section 9). Next, we would add other sources, for example for influences."])
 para("**Run IDs.** The grey codes are run IDs in mlflow_report.db. make_smoke.sh runs the whole pipeline in a few minutes.")
 

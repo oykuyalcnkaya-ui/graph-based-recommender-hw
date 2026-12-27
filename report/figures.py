@@ -39,7 +39,7 @@ def pipeline():
     box(1, 66, 47, 20, "Artwork side", "the cards linked to it\nand their texts", LIGHT, ACCENT)
     box(52, 66, 47, 20, "Card side", "the card, its text and type,\nhow many artworks it has", LIGHT, ACCENT)
     box(13, 45, 74, 14, "Stage 1: find 200 cards", "two-tower network, picks from 1,678", LIGHT, ACCENT)
-    box(6, 19, 88, 19, "Stage 2: rank them", "decision trees use the network score, our own model,\ntext, graph, card type and popularity", LIGHT, ACCENT)
+    box(6, 19, 88, 19, "Stage 2: rank them", "decision trees use the network score, our project model,\ntext, graph, card type and popularity", LIGHT, ACCENT)
     box(26, 1, 48, 11.5, "Best ten cards", "")
     ax.text(50, 4, "highest predicted clicks first", ha="center", fontsize=7.8)
     for x in (24.5, 75.5):
@@ -51,7 +51,7 @@ def pipeline():
 
 def results():
     t = pd.read_csv(RUNS / "results.csv").set_index("method")
-    names = {"Main": "New model", "Project model": "Our own model", "RP3beta": "RP3β", "EASE": "EASE", "ItemKNN": "ItemKNN",
+    names = {"Main": "New model", "Project model": "Our project model", "RP3beta": "RP3β", "EASE": "EASE", "ItemKNN": "ItemKNN",
              "MF, graded targets": "Matrix factorization", "RecentPopular": "RecentPopular", "MostPopular": "MostPopular", "LightGCN": "LightGCN"}
     fig, ax = plt.subplots(figsize=(W, 2.35), layout="constrained")
     names = dict(sorted(names.items(), key=lambda n: -t.ndcg[n[0]]))
