@@ -1,5 +1,6 @@
 # Two-stage and graph-based recommendation of context cards
 
+Authors: Sudenaz Bayırlı and Öykü Yalçınkaya (course VBA343E)  
 Repository: `graph-based-recommender-hw`
 
 For an artwork on screen, rank the ten context cards that best help a visitor understand it.
