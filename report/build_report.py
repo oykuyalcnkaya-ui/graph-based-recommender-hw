@@ -295,7 +295,7 @@ bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We cal
 pe = pd.read_csv(RUNS / "planted_errors.csv").set_index("kind")
 heading("A test with errors we planted ourselves", 2)
 para(f"We made a copy of our data and put errors in it, in five rounds {R('planted_errors')}. The real data did not change. We wrote the checks before we ran the test and did not change them afterwards. "
-     "A false alarm is something the check reports only after we planted the errors, although we did not plant it.")
+     "A false alarm is when a check reports a mistake in a place where we did not plant one. We did not count what the checks already reported before we planted anything.")
 caption("**Table 4.** Errors we planted and errors our checks found.", True)
 what = [("click jump", "Click jump in one month"), ("double card", "Same card with two IDs"), ("wrong type", "Card with a wrong type"), ("wrong link", "Card linked to a wrong artwork"), ("copied artwork", "Artwork copied")]
 table(["Error", "Planted", "Found", "False alarms"], [[t, f"{pe.planted[k]}", f"{pe.found[k]} ({pe.share_found[k]:.0%})", f"{pe.new_false_alarms[k]}"] for k, t in what], [3.7, 1.35, 1.75, 1.6])
