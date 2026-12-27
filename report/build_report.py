@@ -197,7 +197,7 @@ columns(doc.add_section(WD_SECTION.CONTINUOUS), 2)
 
 heading("1. What we did")
 para("In our project, a visitor looks at an artwork and we show cards that help them understand it: the artist, the movement, the subject, the materials and so on. "
-     "In this homework we built a second model for the same task and compared it with our project model (the final model in our app) and with standard baselines. Our models use the texts of the cards. In earlier work on recommending paintings, texts also worked better than image features [@art].")
+     "In this homework we built a second model for the same task and compared it with our project model (the final model in our app) and with standard baselines.")
 para("Our main results:")
 bullets([f"The new model reaches NDCG@10 = {f3(main.ndcg)}. Our project model reaches {f3(project.ndcg)} and the best baseline {f3(walk.ndcg)}.",
          "The new model is better mainly because it can also find relevant cards that are missing from our graph.",
@@ -223,9 +223,9 @@ bullets(["**Recall:** how many of the relevant cards are in the list.", "**NDCG:
 para("We also give 95% confidence intervals (bootstrap). To compare two models we use a paired test on the same artworks (sign-flip test). When we test several things together, we correct the p-values with the Holm method.")
 
 heading("4. Baselines")
-para("Baselines are simple or well-known methods that a new model should beat. They can be hard to beat: in a recent comparison, EASE and RP3β did better than the neural models [@simple]. We tuned each one on the 105 validation artworks (Table 1).")
-bullets(["**MostPopular / RecentPopular:** the same popular cards for every artwork.", "**ItemKNN** [@itemknn]**:** cards that appear with similar artworks.", "**EASE** [@ease]**:** a linear model that learns which cards go together.",
-         "**Matrix factorization** [@mf]**:** gives each artwork and card a vector.", "**RP3β** [@rp3]**:** a random walk between artworks and cards, with less weight on popular cards.",
+para("Baselines are simple or well-known methods that a new model should beat. A recent study compares most of the simple ones, and there EASE and RP3β did better than the neural models [@simple]. We tuned each one on the 105 validation artworks (Table 1).")
+bullets(["**MostPopular / RecentPopular:** the same popular cards for every artwork.", "**ItemKNN:** cards that appear with similar artworks.", "**EASE:** a linear model that learns which cards go together.",
+         "**Matrix factorization:** gives each artwork and card a vector.", "**RP3β:** a random walk between artworks and cards, with less weight on popular cards.",
          "**LightGCN** [@lightgcn]**:** a graph neural network."])
 runs_of = lambda *names: ", ".join(J[f"tuning_{n}"]["run"] for n in names)
 caption(f"**Table 1.** Chosen settings and validation NDCG@10. Click weight = how much a click counts compared with a link. Runs, from top to bottom: {runs_of('popular', 'knn', 'ease', 'mf', 'lightgcn', 'walk')}.", True)
@@ -251,8 +251,8 @@ para(f"**Stage 1** is a two-tower network [@towers]. One part turns the artwork 
      f"We keep the best 200 cards. These contain {mean('recall_200'):.0%} of the relevant cards.")
 figure("fig1_pipeline", "**Figure 1.** The two stages of the new model.", "Diagram: artwork side and card side go into stage 1, which finds 200 cards; stage 2 ranks them and keeps ten.")
 para("**Stage 2** uses 100 small decision trees that are trained one after another (gradient boosting [@boosting]). They predict how many clicks a card gets compared with the most clicked card of that artwork. "
-     "They use the score from stage 1, the score of our project model, text, graph, card type and popularity. Trees often work better than deep learning on data in table form [@trees].")
-para(f"**Why two stages?** Many large systems first find candidates and then rank them [@retrieval]. Stage 1 is fast and makes sure we do not miss good cards. Stage 2 looks at only 200 cards, so it can use more information.")
+     "They use the score from stage 1, the score of our project model, text, graph, card type and popularity.")
+para(f"**Why two stages?** Stage 1 is fast and makes sure we do not miss good cards. Stage 2 looks at only 200 cards, so it can use more information.")
 para(f"**Cost.** The network has about {seeds[0]['parameters'] / 1000:.0f},000 parameters. Training takes about {mean('train_seconds'):.0f} seconds on one CPU core, and ranking takes less than 1 ms per artwork (runs {seed_runs}).")
 
 heading("6. Results")
@@ -287,7 +287,7 @@ figure("fig3_graph", f"**Figure 3.** NDCG@10 of LightGCN with more layers {R('gr
        "Two line charts: LightGCN score by number of layers, and scores of four models by number of linked cards.")
 d = M("graph_depth")
 small, large = groups.iloc[0], groups.iloc[2]
-para(f"**When do more layers hurt?** LightGCN is best with 3 layers ({f3(d['layers_3'])}), about the same with 4 ({f3(d['layers_4'])}) and worse with 6 ({f3(d['layers_6'])}). We think that with many layers all artworks start to look the same, because they share cards like oil paint. This is called over-smoothing. Other graph recommenders also work best with only a few layers [@layers].")
+para(f"**When do more layers hurt?** LightGCN is best with 3 layers ({f3(d['layers_3'])}), about the same with 4 ({f3(d['layers_4'])}) and worse with 6 ({f3(d['layers_6'])}). We think that with many layers all artworks start to look the same, because they share cards like oil paint. This is called over-smoothing.")
 para(f"**Which artworks gain?** LightGCN needs many links: it scores {f3(small.LightGCN)} for artworks with 4–10 cards and {f3(large.LightGCN)} for artworks with 15–25. For RP3β we see no clear gain over ItemKNN in any group: all three confidence intervals include zero.")
 fr, fl, sp = flag.loc["RP3beta"], flag.loc["LightGCN"], M("click_spikes")
 para(f"**Without the strange artworks.** {sp['artworks']:.0f} artworks have a sudden jump in clicks (Section 8). We left them out of the training and tested on the other {M('spikes_RP3beta')['tested']:.0f} test artworks. RP3β stays at {f3(fr.without_spikes)} "
@@ -336,7 +336,7 @@ own_rule = res.loc["Project model, two per type"]
 para("We did not get a business constraint, so we use our own rule: **a list can have at most two cards of one type.**")
 para(f"**Why we chose it.** In an early test of our app, one user got five influence cards in a list of ten. Influences are our largest type ({(cards.relation_type == 'CulturalInfluence').mean():.0%} of all links), so they can easily fill a list. "
      "A visitor should also see other sides of an artwork, such as its movement, its subject or its material.")
-para("**How it works.** We go down the ranking of the new model and skip a card if the list already has two cards of its type. We do this after stage 2, so nothing is trained again. Re-ranking a finished list is a common way to add variety [@diversity]. A recent news recommender also uses fixed rules for the mix of a list [@news].")
+para("**How it works.** We go down the ranking of the new model and skip a card if the list already has two cards of its type. We do this after stage 2, so nothing is trained again. Re-ranking a finished list is a common way to add variety [@diversity].")
 para(f"**How we chose the number two.** We tried eight limits, from two to nine cards, on the validation artworks. Before we looked, we decided to take the strictest limit that costs less than 5% of the NDCG, even at the bad end of its confidence interval. "
      f"All eight passed, so we took two. It costs {-v2.change:.3f} there (run {v2.run}).")
 figure("fig4_rule", f"**Figure 4.** The new model with eight limits and without a limit (white points). Left: NDCG@10. Right: how many of the seven card types are in a list. Runs from {v2.run} to {t0.run} are in runs/card_rule.csv.",
@@ -375,22 +375,13 @@ def link(p, address, size):
 REFERENCES = {
     "wikidata": ("Vrandečić, Krötzsch (2014). Wikidata: a free collaborative knowledgebase. Communications of the ACM 57(10).", "doi.org/10.1145/2629489"),
     "clickstream": ("Wikimedia. Research: Wikipedia clickstream.", "meta.wikimedia.org/wiki/Research:Wikipedia_clickstream"),
-    "itemknn": ("Deshpande, Karypis (2004). Item-based top-N recommendation algorithms. ACM Transactions on Information Systems 22(1).", "doi.org/10.1145/963770.963776"),
-    "ease": ("Steck (2019). Embarrassingly shallow autoencoders for sparse data. WWW 2019.", "doi.org/10.1145/3308558.3313710"),
-    "mf": ("Hu, Koren, Volinsky (2008). Collaborative filtering for implicit feedback datasets. ICDM 2008.", "doi.org/10.1109/ICDM.2008.22"),
-    "rp3": ("Paudel et al. (2017). Updatable, accurate, diverse, and scalable recommendations for interactive applications. ACM Transactions on Interactive Intelligent Systems 7(1).", "doi.org/10.1145/2955101"),
     "lightgcn": ("He et al. (2020). LightGCN: simplifying and powering graph convolution network for recommendation. SIGIR 2020.", "doi.org/10.1145/3397271.3401063"),
     "towers": ("Yi et al. (2019). Sampling-bias-corrected neural modeling for large corpus item recommendations. RecSys 2019.", "doi.org/10.1145/3298689.3346996"),
     "boosting": ("Friedman (2001). Greedy function approximation: a gradient boosting machine. Annals of Statistics 29(5).", "doi.org/10.1214/aos/1013203451"),
-    "art": ("Yilma, Leiva (2023). The elements of visual art recommendation: learning latent semantic representations of paintings. CHI 2023.", "doi.org/10.1145/3544548.3581477"),
     "readers": ("Arora et al. (2022). Wikipedia reader navigation: when synthetic data is enough. WSDM 2022.", "doi.org/10.1145/3488560.3498496"),
     "leakage": ("Ji et al. (2023). A critical study on data leakage in recommender system offline evaluation. ACM Transactions on Information Systems.", "doi.org/10.1145/3569930"),
     "simple": ("Anelli et al. (2022). Top-N recommendation algorithms: a quest for the state-of-the-art. UMAP 2022.", "doi.org/10.1145/3503252.3531292"),
-    "retrieval": ("Huang et al. (2024). A comprehensive survey on retrieval methods in recommender systems. arXiv.", "arxiv.org/abs/2407.21022"),
-    "trees": ("Grinsztajn, Oyallon, Varoquaux (2022). Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS 2022.", "arxiv.org/abs/2207.08815"),
-    "layers": ("Zhou et al. (2023). Layer-refined graph convolutional networks for recommendation. ICDE 2023.", "arxiv.org/abs/2207.11088"),
     "diversity": ("Wu et al. (2024). Result diversification in search and recommendation: a survey. IEEE Transactions on Knowledge and Data Engineering 36(10).", "doi.org/10.1109/TKDE.2024.3382262"),
-    "news": ("Li et al. (2025). D-RDW: diversity-driven random walks for news recommender systems. RecSys 2025.", "doi.org/10.1145/3705328.3748016"),
 }
 assert set(CITED) == set(REFERENCES)
 for key in CITED:
