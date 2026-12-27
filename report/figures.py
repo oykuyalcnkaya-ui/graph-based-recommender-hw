@@ -84,7 +84,28 @@ def graph():
     save(fig, "fig3_graph")
 
 
+def rule():
+    t = pd.read_csv(RUNS / "card_rule.csv")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 1.9), layout="constrained")
+    for split, label, c in (("validation", "validation", GREY), ("test", "test", ACCENT)):
+        s = t[t.split == split]
+        x = s.limit.replace(0, 10)                # 0 = no rule, drawn after 9
+        for ax, col in ((a, "ndcg"), (b, "types")):
+            ax.plot(x[s.limit > 0], s[col][s.limit > 0], "-o", color=c, ms=3.5, lw=1.3)
+            ax.plot(x[s.limit == 0], s[col][s.limit == 0], "o", color=c, ms=4.5, mfc="white")
+        a.text(6, s.ndcg.iloc[-1] - 0.0016, label, color=c, va="top", ha="center", fontsize=8)
+    a.set(ylabel="NDCG@10", ylim=(0.85, 0.90), title="Accuracy")
+    b.set(ylabel="card types in a list", ylim=(4.5, 6.5), title="Variety")
+    for ax in (a, b):
+        ax.set(xticks=[2, 4, 6, 8, 10], xticklabels=["2", "4", "6", "8", "none"], xlabel="limit per type")
+        ax.title.set_size(9)
+        ax.tick_params(labelsize=8)
+        ax.grid(axis="y", color="#e3e5e8", lw=0.6)
+    save(fig, "fig4_rule")
+
+
 if __name__ == "__main__":
     pipeline()
     results()
     graph()
+    rule()

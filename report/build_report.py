@@ -255,7 +255,7 @@ table(["Method", "Recall", "NDCG", "MRR", "Cov.", "Div.", "Run"],
 figure("fig2_results", "**Figure 2.** NDCG@10 with 95% confidence intervals. Run IDs are in Table 2.", "Dot plot of NDCG at 10 with intervals; the new model is highest.")
 para(f"The new model is {vs_walk.difference:.3f} better than RP3β, the best baseline {ci(vs_walk).replace('+', '')} (run {vs_walk.run}). It is {vs_project.difference:.3f} better than our own model {ci(vs_project).replace('+', '')} (run {vs_project.run}). "
      "Both differences are significant (p < 0.001), but the second one is small.")
-para(f"Our own model still has an advantage: its lists are more varied ({project.diversity:.2f} against {main.diversity:.2f}), because the new model has no rule for variety.")
+para(f"Our own model still has an advantage: its lists are more varied ({project.diversity:.2f} against {main.diversity:.2f}), because the new model has no rule for variety. In Section 10 we add one.")
 q = new.loc
 para(f"**Check with later months.** We also trained on the first nine months and tested new artworks on the last three. The order stayed the same: new model {f3(q['Main'].ndcg)} (run {q['Main'].run}), "
      f"our own model {f3(q['Project model'].ndcg)} (run {q['Project model'].run}), RP3β {f3(q['RP3beta'].ndcg)} (run {q['RP3beta'].run}).")
@@ -283,7 +283,7 @@ para(f"**Without the strange artworks.** {sp['artworks']:.0f} artworks have a su
      f"(p = {fr.p:.2f}, run {fr.run}) and LightGCN goes from {f3(fl.all_artworks)} to {f3(fl.without_spikes)} (p = {fl.p:.2f}, run {fl.run}). These changes are too small to count as real.")
 
 heading("8. Checking our data")
-para("We did not get a changed copy of our data from the instructor, so we could not search for planted changes. Instead, we looked for strange patterns in our own data.")
+para("We did not get a changed copy of our data from the instructor, so we could not search for planted changes. Instead, we did two things: we looked for strange patterns in our own data, and we tested our checks with errors that we planted ourselves.")
 jump = pd.read_csv(RUNS / "click_spikes.csv").set_index("artwork").loc["Beauty Revealed"]
 bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We call it a jump if the best month has at least five times the clicks of a usual month, and at least 100 clicks.",
          f"**What we found:** {sp['artworks']:.0f} of the 1,112 artworks {R('click_spikes')}. For example, Beauty Revealed usually has about {jump.usual_month:.0f} clicks a month, but it had {jump.clicks:,} in October 2026. The IDs are in runs/click_spikes.csv.",
@@ -291,10 +291,21 @@ bullets([f"**What we looked for:** artworks with a sudden jump in clicks. We cal
          f"**Does it matter?** Only a little. These artworks have {sp['share_of_clicks']:.0%} of all clicks. For {sp['compared']:.0f} of them in the test, we replaced the jump with a usual month. The NDCG of the new model went from {f3(sp['ndcg_real_clicks'])} to {f3(sp['ndcg_usual_month'])}.",
          "**What we did:** we kept them, because we have no proof that these clicks are wrong."])
 
+pe = pd.read_csv(RUNS / "planted_errors.csv").set_index("kind")
+heading("A test with errors we planted ourselves", 2)
+para(f"We made a copy of our data and put errors in it, in five rounds {R('planted_errors')}. The real data did not change. We wrote the checks before we ran the test and did not change them afterwards. "
+     "A false alarm is something the check reports only after we planted the errors, although we did not plant it.")
+caption("**Table 4.** Errors we planted and errors our checks found.", True)
+what = [("click jump", "Click jump in one month"), ("double card", "Same card with two IDs"), ("wrong type", "Card with a wrong type"), ("wrong link", "Card linked to a wrong artwork"), ("copied artwork", "Artwork copied")]
+table(["Error", "Planted", "Found", "False alarms"], [[t, f"{pe.planted[k]}", f"{pe.found[k]} ({pe.share_found[k]:.0%})", f"{pe.new_false_alarms[k]}"] for k, t in what], [3.7, 1.35, 1.75, 1.6])
+para("Our checks are good at big and clear errors. They found every click jump of ten times or more, and every double card with the same name. They missed most small jumps, wrong types and wrong links. "
+     "One wrong card among 14,015 links looks almost normal, so a person would have to check it.")
+para(f"In our real data, the double-card check also marks {pe.flagged_before['double card']} cards. Some are true doubles, such as two IDs for surrealism. Others only share a name, such as George Washington (the person and a painting).")
+
 heading("9. Where the model still fails")
 N = lambda kind, group: f"{err_n[kind, group]:,}"
 para("Some relevant cards are not in our list of ten. We checked for which cards and artworks this happens.")
-caption(f"**Table 4.** Relevant cards that Wikidata connects to the artwork, and how many of them are in the ten cards of the new model {R('errors')}.", True)
+caption(f"**Table 5.** Relevant cards that Wikidata connects to the artwork, and how many of them are in the ten cards of the new model {R('errors')}.", True)
 kinds = [("Artist", "Artist"), ("MainSubject", "Main subject"), ("HistoricalContext", "Historical context"), ("ArtMovement", "Art movement"), ("Genre", "Genre"),
          ("CulturalInfluence", "Influence"), ("MaterialTechnique", "Material and technique")]
 table(["Card type", "Relevant cards", "In our ten"], [[label, N("linked type", k), f"{err['linked type', k]:.0%}"] for k, label in kinds], [4.0, 2.4, 2.0])
@@ -306,17 +317,34 @@ para(f"**By artwork.** Artworks with many clicks are harder. Their NDCG is {f3(e
 para(f"**What we could get from Wikidata.** {N('link', 'not linked')} other relevant cards are not connected to the artwork in our Wikidata data, and the model shows only {err['link', 'not linked']:.0%} of them. This does not mean that our lists are bad: "
      f"these cards get only {e['clicks_not_linked']:.0%} of the clicks on relevant cards.")
 
-heading("10. Submission")
+heading("10. Our two-card rule")
+rt = pd.read_csv(RUNS / "card_rule.csv")
+rule = {k: rt[rt.split == k].set_index("limit") for k in ("validation", "test")}
+v2, t2, t0 = rule["validation"].loc[2], rule["test"].loc[2], rule["test"].loc[0]
+own_rule = res.loc["Project model, two per type"]
+para("We did not get a business constraint, so we use our own rule: **a list can have at most two cards of one type.**")
+para(f"**Why we chose it.** In an early test of our app, one user got five influence cards in a list of ten. Influences are our largest type ({(cards.relation_type == 'CulturalInfluence').mean():.0%} of all links), so they can easily fill a list. "
+     "A visitor should also see other sides of an artwork, such as its movement, its subject or its material.")
+para("**How it works.** We go down the ranking of the new model and skip a card if the list already has two cards of its type. We do this after stage 2, so nothing is trained again.")
+para(f"**How we chose the number two.** We tried eight limits, from two to nine cards, on the validation artworks. Before we looked, we decided to take the strictest limit that costs less than 5% of the NDCG, even at the bad end of its confidence interval. "
+     f"All eight passed, so we took two. It costs {-v2.change:.3f} there (run {v2.run}).")
+figure("fig4_rule", f"**Figure 4.** The new model with eight limits and without a limit (white points). Left: NDCG@10. Right: how many of the seven card types are in a list. Runs from {v2.run} to {t0.run} are in runs/card_rule.csv.",
+       "Two line charts by limit per type: accuracy falls slightly at a limit of two, variety rises.")
+para(f"**What we lose and gain on the test artworks.** NDCG goes from {f3(t0.ndcg)} (run {t0.run}) to {f3(t2.ndcg)} (run {t2.run}). This loss is small but real (p < 0.001). A list now shows {t2.types:.1f} card types instead of {t0.types:.1f}, "
+     f"and the diversity goes from {t0.diversity:.2f} to {t2.diversity:.2f}. Without the rule, only {t0.obey_2:.0%} of the lists follow it. Our own model has {f3(own_rule.ndcg)} with the same rule (run {own_rule.run}).")
+
+heading("11. Submission")
+sb = J["submission"]
+para(f"submission.csv has ten cards for each of the 1,112 artworks and follows the two-card rule {R('submission')}. The user_id column holds the artwork ID, because we have no individual users.")
 star = sub[sub.user_id == "Q45585"].sort_values("rank")
 own = set(cards[cards.artwork_qid == "Q45585"].context_qid)
 label = cards.drop_duplicates("context_qid").set_index("context_qid").context_label
-para(f"submission.csv has ten cards for each of the 1,112 artworks {R('submission')}. The user_id column holds the artwork ID, because we have no individual users. "
-     "With explain.py we can show why a card was chosen. For The Starry Night the first three cards are "
-     f"{', '.join(label[x] for x in star.item_id[:2])} and {label[star.item_id.iloc[2]]}. Two of the ten, {' and '.join(label[x] for x in star.item_id if x not in own)}, are not linked in our graph; stage 1 found them.")
-rule = res.loc["Project model, two per type"]
-para(f"We did not get a business rule. In the one-pager we tried our own: at most two cards of one type. With this rule, the NDCG of our own model stays at {f3(rule.ndcg)} (run {rule.run}) and the lists get more varied. The new submission does not use it.")
+extra = [label[x] for x in star.item_id if x not in own]
+count = {1: "One", 2: "Two", 3: "Three", 4: "Four"}[len(extra)]
+para(f"With explain.py we can show why a card was chosen. For The Starry Night the first three cards are {label[star.item_id.iloc[0]]}, {label[star.item_id.iloc[1]]} and {label[star.item_id.iloc[2]]}. "
+     f"The rule also has a cost here: ukiyo-e is left out, because two other influence cards have a higher score. {count} of the ten ({', '.join(extra)}) are not linked to the painting in our graph; stage 1 found them, and their scores are very low.")
 
-heading("11. Limits and next steps")
+heading("12. Limits and next steps")
 bullets(["We have no individual users, so we cannot test personal taste here. We test that in our app.", "Readers click links at the top of an article more often. So clicks also depend on the page, not only on interest.",
          "While we were building our own model, we compared its first and final versions on these same test artworks. We also corrected some subject cards after a first test of the new model, and then ran everything again. So the test was not completely new to us.", "All our data comes from Wikipedia and Wikidata. Museum visitors may behave differently.",
          "Our cards depend on what Wikidata lists (Section 9). Next, we would add other sources, for example for influences."])

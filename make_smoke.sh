@@ -21,5 +21,7 @@ run 10_graph_experiments/10_graph_experiments.py
 run 11_errors/11_errors.py
 run 12_submission/12_submission.py
 run 13_click_spikes/13_click_spikes.py
+run 14_card_rule/14_card_rule.py
+run 15_planted_errors/15_planted_errors.py
 run explain.py --user Q45585
 echo; echo "Smoke run finished in $(( $(date +%s) - start )) s"
