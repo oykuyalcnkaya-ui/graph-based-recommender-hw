@@ -1,9 +1,12 @@
 {
- "run": "09174f",
+ "run": "710182",
  "metrics": {
   "rows": 11120.0,
   "valid_artworks": 1112.0,
-  "overlap_with_23_december": 0.5931654676258993
+  "limit": 2.0,
+  "lists_changed_by_rule": 0.927158273381295,
+  "cards_kept": 0.7856115107913669,
+  "overlap_with_23_december": 0.6487410071942447
  },
  "params": {}
 }

@@ -30,6 +30,7 @@ print(f"{title[q]} ({q}): {own[a].sum()} linked cards, {part}")
 print("Score = predicted clicks compared with the artwork's most clicked card (1 = as many clicks).")
 print("Reasons = how much the score falls if that information is replaced by a typical value.\n")
 sentence = cards[cards.artwork_qid == q].set_index("context_qid").relation_sentence.dropna()
+print("Rule: at most two cards of one type in a list.\n")
 for r in sub.itertuples():
     c = C[r.item_id]
     how = "linked" if own[a, c] else "not linked, found by the two-tower network"
@@ -41,3 +42,6 @@ for r in sub.itertuples():
         print(f"      {sentence[r.item_id]}")
     if a in TEST and gain[a, c] > 0:
         print("      readers did open this card's article" if clicks[:, a, c].sum() > 0 else "      the artwork's article links to it")
+skipped = [c for c in t.sort_values("score", ascending=False).index if card_ids[c] not in set(sub.item_id) and t.score[c] > sub.score.min()][:5]
+if skipped:
+    print("\nLeft out by the rule: " + ", ".join(f"{card_name[c]} [{type_names[type_of[a, c]]}] {t.score[c]:.2f}" for c in skipped))

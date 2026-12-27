@@ -2,6 +2,8 @@ The Starry Night (Q45585): 15 linked cards, test artwork, its clicks were never 
 Score = predicted clicks compared with the artwork's most clicked card (1 = as many clicks).
 Reasons = how much the score falls if that information is replaced by a typical value.
 
+Rule: at most two cards of one type in a list.
+
  1. Vincent van Gogh [Artist, linked]  score 0.94
       project model +0.41, card type +0.24, link and depth +0.21, two-tower score +0.13, graph closeness +0.06, popularity +0.02
       readers did open this card's article
@@ -23,10 +25,14 @@ Reasons = how much the score falls if that information is replaced by a typical 
       two-tower score +0.01
       Vincent van Gogh, who made this work, was influenced by Paul Cézanne.
       readers did open this card's article
- 7. ukiyo-e [CulturalInfluence, not linked, found by the two-tower network]  score 0.01
-      two-tower score +0.01
- 8. Japanese art [CulturalInfluence, not linked, found by the two-tower network]  score 0.01
-      two-tower score +0.01, graph closeness -0.01
- 9. Jean-François Millet [CulturalInfluence, linked]  score 0.01
-      two-tower score +0.01
-      Vincent van Gogh, who made this work, was influenced by Jean-François Millet.
+ 7. Barbizon school [ArtMovement, not linked, found by the two-tower network]  score 0.01
+      graph closeness -0.01
+ 8. oil paint [MaterialTechnique, linked]  score 0.01
+      graph closeness -0.01, popularity -0.02
+      readers did open this card's article
+ 9. genre art [Genre, not linked, found by the two-tower network]  score 0.00
+      no single reason stands out
+10. J. M. W. Turner [Artist, not linked, found by the two-tower network]  score 0.00
+      graph closeness -0.01
+
+Left out by the rule: ukiyo-e [CulturalInfluence] 0.01, Japanese art [CulturalInfluence] 0.01, Jean-François Millet [CulturalInfluence] 0.01, Peter Paul Rubens [CulturalInfluence] 0.01, Claude Monet [CulturalInfluence] 0.01
