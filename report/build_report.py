@@ -191,7 +191,7 @@ sec.left_margin = sec.right_margin = Cm(1.75)
 sec.top_margin, sec.bottom_margin = Cm(1.8), Cm(1.8)
 doc.add_paragraph("Recommending context cards for artworks", "Title").alignment = WD_ALIGN_PARAGRAPH.LEFT
 para("Homework report, VBA343E Recommender Systems", after=0)
-para("Group members: [names]      Date: 27 December 2026 (draft)", after=8)
+para("Group members: Sudenaz Bayırlı, Öykü Yalçınkaya      Date: 27 December 2026 (draft)", after=8)
 columns(sec, 1)
 columns(doc.add_section(WD_SECTION.CONTINUOUS), 2)
 
